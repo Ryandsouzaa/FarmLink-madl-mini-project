@@ -1,0 +1,530 @@
+import 'package:flutter/material.dart';
+
+import '../models/farmer_wallet.dart';
+import '../services/farmer_wallet_service_factory.dart';
+import '../state/farmer_wallet_controller.dart';
+import '../theme/app_theme.dart';
+import '../widgets/farmer_side_widgets.dart';
+
+class FarmerWalletTabScreen extends StatefulWidget {
+  const FarmerWalletTabScreen({super.key, required this.userName});
+
+  final String userName;
+
+  @override
+  State<FarmerWalletTabScreen> createState() => _FarmerWalletTabScreenState();
+}
+
+class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
+  late final FarmerWalletController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = FarmerWalletController(
+      walletService: buildFarmerWalletService(),
+    );
+    _controller.loadWallet();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (BuildContext context, Widget? child) {
+        final FarmerWalletSummary? summary = _controller.summary;
+
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                FarmerAppHeader(userName: widget.userName),
+                const SizedBox(height: 10),
+                if (_controller.isLoading && summary == null)
+                  const _WalletStatusCard(
+                    title: 'Loading wallet...',
+                    message: 'Please wait while we fetch your wallet summary.',
+                    showLoader: true,
+                  )
+                else if (_controller.errorMessage != null && summary == null)
+                  _WalletStatusCard(
+                    title: 'Unable to load wallet',
+                    message: _controller.errorMessage!,
+                    actionLabel: 'Retry',
+                    onAction: _controller.loadWallet,
+                  )
+                else
+                  _buildWalletSummary(summary),
+                const SizedBox(height: 12),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: <Widget>[
+                    _WalletAction(
+                      icon: Icons.account_balance,
+                      iconBg: Color(0xFFDBEAFE),
+                      iconColor: Color(0xFF2563EB),
+                      label: 'Bank\nTransfer',
+                    ),
+                    _WalletAction(
+                      icon: Icons.account_balance_wallet,
+                      iconBg: Color(0xFFEDE9FE),
+                      iconColor: Color(0xFF7C3AED),
+                      label: 'Mobile\nWallet',
+                    ),
+                    _WalletAction(
+                      icon: Icons.receipt_long,
+                      iconBg: Color(0xFFFFEDD5),
+                      iconColor: Color(0xFFEA580C),
+                      label: 'Invoices',
+                    ),
+                    _WalletAction(
+                      icon: Icons.insights,
+                      iconBg: Color(0xFFD1FAE5),
+                      iconColor: AppColors.primary,
+                      label: 'Analytics',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: <Widget>[
+                    const Text(
+                      'Recent Transactions',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () {},
+                      child: const Text(
+                        'See All',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Color(0xFF2563EB),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _buildTransactions(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildWalletSummary(FarmerWalletSummary? summary) {
+    final FarmerWalletSummary viewSummary =
+        summary ??
+        const FarmerWalletSummary(totalEarnings: 0, pendingAmount: 0);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _SummaryBox(
+                  title: 'Total Earnings',
+                  value: _money(viewSummary.totalEarnings),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SummaryBox(
+                  title: 'Pending',
+                  value: _money(viewSummary.pendingAmount),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: 128,
+            height: 38,
+            child: ElevatedButton.icon(
+              onPressed: (_controller.isWithdrawing || _controller.isLoading)
+                  ? null
+                  : _requestWithdrawal,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+              icon: const Icon(Icons.south, size: 14),
+              label: Text(_controller.isWithdrawing ? 'Please...' : 'Withdraw'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTransactions() {
+    if (_controller.isLoading && _controller.transactions.isEmpty) {
+      return const _WalletStatusCard(
+        title: 'Loading transactions...',
+        message: 'Please wait while we fetch your transaction history.',
+        showLoader: true,
+      );
+    }
+
+    if (_controller.errorMessage != null && _controller.transactions.isEmpty) {
+      return _WalletStatusCard(
+        title: 'Unable to load transactions',
+        message: _controller.errorMessage!,
+        actionLabel: 'Retry',
+        onAction: _controller.loadWallet,
+      );
+    }
+
+    if (_controller.transactions.isEmpty) {
+      return const _WalletStatusCard(
+        title: 'No transactions yet',
+        message: 'Your recent transactions will appear here.',
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        children: _controller.transactions
+            .map((FarmerWalletTransaction item) {
+              final _TxnStyle style = _txnStyle(item.type);
+
+              return Column(
+                children: <Widget>[
+                  _TxnRow(
+                    icon: style.icon,
+                    iconBg: style.iconBg,
+                    iconColor: style.iconColor,
+                    title: item.title,
+                    subtitle: item.subtitle,
+                    amount: _amountText(item),
+                    amountColor: style.amountColor,
+                    time: item.timeLabel,
+                  ),
+                  if (item != _controller.transactions.last)
+                    const Divider(color: AppColors.inputBorder),
+                ],
+              );
+            })
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  Future<void> _requestWithdrawal() async {
+    final bool success = await _controller.requestWithdrawal();
+
+    if (!mounted) {
+      return;
+    }
+
+    if (success) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Withdrawal initiated')));
+      return;
+    }
+
+    _showErrorSnackBar('Failed to request withdrawal. Please try again.');
+  }
+
+  void _showErrorSnackBar(String fallbackMessage) {
+    final String message = _controller.errorMessage?.trim().isNotEmpty == true
+        ? _controller.errorMessage!
+        : fallbackMessage;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    _controller.clearError();
+  }
+
+  _TxnStyle _txnStyle(FarmerWalletTransactionType type) {
+    switch (type) {
+      case FarmerWalletTransactionType.paymentReceived:
+        return const _TxnStyle(
+          icon: Icons.south,
+          iconBg: Color(0xFFD1FAE5),
+          iconColor: AppColors.primary,
+          amountColor: AppColors.primary,
+        );
+      case FarmerWalletTransactionType.withdrawal:
+        return const _TxnStyle(
+          icon: Icons.north,
+          iconBg: Color(0xFFDBEAFE),
+          iconColor: Color(0xFF2563EB),
+          amountColor: AppColors.textDark,
+        );
+      case FarmerWalletTransactionType.invoicePaid:
+        return const _TxnStyle(
+          icon: Icons.receipt_long,
+          iconBg: Color(0xFFFFEDD5),
+          iconColor: Color(0xFFEA580C),
+          amountColor: AppColors.primary,
+        );
+    }
+  }
+
+  String _money(double value) => 'RS ${value.toStringAsFixed(0)}';
+
+  String _amountText(FarmerWalletTransaction transaction) {
+    final bool isCredit =
+        transaction.type != FarmerWalletTransactionType.withdrawal;
+    final String sign = isCredit ? '+' : '-';
+    return '$sign${_money(transaction.amount)}.00';
+  }
+}
+
+class _WalletStatusCard extends StatelessWidget {
+  const _WalletStatusCard({
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.showLoader = false,
+  });
+
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool showLoader;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (showLoader) ...<Widget>[
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textDark,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            message,
+            style: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+          ),
+          if (actionLabel != null && onAction != null) ...<Widget>[
+            const SizedBox(height: 8),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryBox extends StatelessWidget {
+  const _SummaryBox({required this.title, required this.value});
+
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            title,
+            style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WalletAction extends StatelessWidget {
+  const _WalletAction({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+          child: Icon(icon, size: 16, color: iconColor),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.textDark,
+            height: 1.2,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TxnRow extends StatelessWidget {
+  const _TxnRow({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.amount,
+    required this.amountColor,
+    required this.time,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final String amount;
+  final Color amountColor;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+          child: Icon(icon, size: 16, color: iconColor),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: <Widget>[
+            Text(
+              amount,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: amountColor,
+              ),
+            ),
+            Text(
+              time,
+              style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _TxnStyle {
+  const _TxnStyle({
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+    required this.amountColor,
+  });
+
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+  final Color amountColor;
+}
