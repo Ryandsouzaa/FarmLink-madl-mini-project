@@ -4,6 +4,7 @@ import '../models/farmer_support.dart';
 import '../services/farmer_support_service_factory.dart';
 import '../state/farmer_support_controller.dart';
 import '../theme/app_theme.dart';
+import 'ai_support_chatbot_screen.dart';
 
 class FarmerSupportScreen extends StatefulWidget {
   const FarmerSupportScreen({super.key});
@@ -67,7 +68,30 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
         decoration: appBackground,
         child: SafeArea(
           top: false,
-          child: AnimatedBuilder(
+          child: DefaultTabController(
+            length: 2,
+            child: Column(
+              children: <Widget>[
+                const SizedBox(
+                  width: double.infinity,
+                  child: TabBar(
+                    indicatorColor: AppColors.primary,
+                    labelColor: AppColors.primary,
+                    unselectedLabelColor: AppColors.textGrey,
+                    dividerColor: AppColors.inputBorder,
+                    tabs: <Widget>[
+                      Tab(text: 'AI Assistant'),
+                      Tab(text: 'My Tickets'),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: <Widget>[
+                      // TAB 1: Real AI Gemini Chatbot
+                      const AISupportChatbotScreen(),
+                      // TAB 2: Legacy Support Tickets
+                      AnimatedBuilder(
             animation: _controller,
             builder: (BuildContext context, Widget? child) {
               final FarmerSupportData? data = _controller.supportData;
@@ -173,6 +197,12 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
                 ),
               );
             },
+          ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

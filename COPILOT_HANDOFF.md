@@ -55,6 +55,10 @@ Last updated: 2026-04-16
 - flutter analyze: clean
 - tests: passing (widget test for splash to login-home transition)
 
+## 2026-04-16 Progress Update
+- Fixed `farmer_analytics_controller.dart` data mapping errors with model schemas (`createdAt` to `DateTime.parse(orderedOn)`, added safety for totals and quantity aggregations).
+- Created `docs/PHASE_5_MAGIC_ENHANCEMENTS.md` to preserve the vision for wow-factor features (Gemini Vision disease ID, Recipe Generator, Voice-to-Text, Dynamic Pricing) so the user can easily resume the build after traveling.
+
 ## 2026-04-15 Progress Update
 - Created deployable execution roadmap: docs/DEPLOYABLE_ROADMAP.md
 - Created frame-by-frame UI audit template: docs/FIGMA_UI_QA_CHECKLIST.md
@@ -198,6 +202,18 @@ Last updated: 2026-04-16
 	- `lib/screens/farmer_add_product_screen.dart` now supports gallery image picking.
 	- When `AUTH_PROVIDER=firebase`, selected images upload to Firebase Storage before listing submit.
 	- In non-Firebase modes, selected images are stored as data image URIs for mock/local continuity.
+
+## Session Close Checkpoint (Current)
+- **Completed Features:**
+  - Resolved `fl_chart` build compilation errors (downgraded to 0.68.0).
+  - Implemented Real Invoice Downloads using `pdf` and `printing` packages.
+  - Added Wallet Mobile & Bank Transfer functionality.
+  - **Fixed Customer to Farmer data flow:** Re-plumbed Firestore queries. The Customer app natively reads from `farmerListings`, cart correctly tracks the source `sellerId`, and payment checkout correctly fans out the transaction into individual `farmerOrders` subcollections and updates farmer's wallets. Farmer status changes (e.g. "Shipped") also sync back to the customer's order history.
+- **In Progress / Next Steps:**
+  - **Integrate Gemini AI Chatbot:** The screen `lib/screens/ai_support_chatbot_screen.dart` is currently open and is the next feature to be completely wired.
+  - **Build Analytics Dashboard:** Not started.
+- All code compiles, `flutter analyze` returns no issues.
+- Start next session by continuing work on `ai_support_chatbot_screen.dart` to integrate `google_generative_ai` and after that move to the Analytics Dashboard.
 - Added reusable image source utility:
 	- `lib/utils/image_source_utils.dart`
 	- `test/image_source_utils_test.dart`

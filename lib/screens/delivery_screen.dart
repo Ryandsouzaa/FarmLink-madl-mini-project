@@ -132,24 +132,68 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                     );
                   }),
                   const SizedBox(height: 12),
-                  DeliveryTrackingMap(tracking: tracking),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Tracking Details',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textDark,
+                  if (tracking.selectedOption == DeliveryOption.selfPickup) ...[
+                    const Text(
+                      'Pickup Instructions',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  ...tracking.timeline.map((DeliveryTrackingEvent event) {
-                    return _TimelineItem(
-                      title: event.title,
-                      subtitle: event.subtitle,
-                      color: _eventColor(event.state),
-                    );
-                  }),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.inputBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Please pickup your order from the farm location.', style: TextStyle(fontSize: 14)),
+                          const SizedBox(height: 8),
+                          if (tracking.destinationAddress != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.location_on, color: AppColors.primary),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(tracking.destinationAddress!, style: const TextStyle(fontWeight: FontWeight.w600))),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Opening maps for navigation...')));
+                              }, 
+                              icon: const Icon(Icons.navigation), 
+                              label: const Text('Navigate to Farm'),
+                            )
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    DeliveryTrackingMap(tracking: tracking),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Tracking Details',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...tracking.timeline.map((DeliveryTrackingEvent event) {
+                      return _TimelineItem(
+                        title: event.title,
+                        subtitle: event.subtitle,
+                        color: _eventColor(event.state),
+                      );
+                    }),
+                  ],
                   const SizedBox(height: 8),
                   Center(
                     child: Text(

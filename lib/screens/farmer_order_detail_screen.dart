@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/invoice_generator.dart';
 import 'farmer_support_screen.dart';
 
 class FarmerOrderDetailScreen extends StatelessWidget {
@@ -34,9 +35,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
         actions: <Widget>[
           IconButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Invoice downloaded successfully')),
-              );
+               InvoiceGenerator.generateAndPrintInvoice(detail);
             },
             icon: const Icon(Icons.download, color: Color(0xFF2563EB)),
           ),
@@ -230,9 +229,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                     height: 46,
                     child: ElevatedButton(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Invoice downloaded successfully')),
-                        );
+                         InvoiceGenerator.generateAndPrintInvoice(detail);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,

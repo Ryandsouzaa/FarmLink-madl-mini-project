@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/farmer_order.dart';
+import '../models/customer_order.dart';
 import 'farmer_orders_service.dart';
 import 'firestore_schema.dart';
 import 'firestore_service_utils.dart';
@@ -130,6 +131,27 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
       FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
+    final String customerUid = FirestoreServiceUtils.asString(current['customerUid']) ?? '';
+    final String rawOrderCode = FirestoreServiceUtils.asString(current['orderCode']) ?? orderCode;
+    // orderCode in current is like '#ORD_123...' and orderId is 'ord_123...'
+    final String parsedOrderId = rawOrderCode.startsWith('#') ? rawOrderCode.substring(1).toLowerCase() : rawOrderCode;
+    
+    if (customerUid.isNotEmpty) {
+      final String mappedCustomerStatus = _mapToCustomerStatus(status).name;
+      final DocumentReference<Map<String, dynamic>> customerOrderRef = _firestore
+          .collection(FirestoreSchema.customerOrders)
+          .doc(customerUid)
+          .collection(FirestoreSubcollections.orders)
+          .doc(parsedOrderId);
+
+      // we use merge: true so if multiple sub-orders exist, 
+      // the status of the latest updated farmer order dictates the customer order status.
+      await customerOrderRef.set(<String, dynamic>{
+        FirestoreFields.status: mappedCustomerStatus,
+        FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
+
     return FarmerOrder(
       buyerName: FirestoreServiceUtils.asString(current['buyerName']) ?? '',
       orderCode:
@@ -168,5 +190,17 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
           );
         })
         .toList(growable: false);
+  }
+
+  CustomerOrderStatus _mapToCustomerStatus(FarmerOrderStatus status) {
+    switch (status) {
+      case FarmerOrderStatus.pending:
+        return CustomerOrderStatus.pending;
+      case FarmerOrderStatus.processing:
+      case FarmerOrderStatus.shipped:
+        return CustomerOrderStatus.shipping;
+      case FarmerOrderStatus.rejected:
+        return CustomerOrderStatus.cancelled;
+    }
   }
 }

@@ -9,6 +9,7 @@ import 'farmer_inventory_tab_screen.dart';
 import 'farmer_orders_tab_screen.dart';
 import 'farmer_profile_tab_screen.dart';
 import 'farmer_support_screen.dart';
+import 'farmer_analytics_screen.dart';
 import 'farmer_wallet_tab_screen.dart';
 import 'login_home_screen.dart';
 
@@ -65,7 +66,9 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         farmName: farmName,
         location: location,
         onOpenShop: _openShop,
-        onOpenAnalytics: () => setState(() => _currentIndex = 0),
+        onOpenAnalytics: () {
+          Navigator.pushNamed(context, FarmerAnalyticsScreen.routeName);
+        },
         onOpenSupport: () {
           Navigator.pushNamed(context, FarmerSupportScreen.routeName);
         },

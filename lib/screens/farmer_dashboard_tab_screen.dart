@@ -8,6 +8,7 @@ import '../services/farmer_wallet_service_factory.dart';
 import '../services/inventory_service_factory.dart';
 import '../state/farmer_dashboard_controller.dart';
 import '../widgets/farmer_side_widgets.dart';
+import 'crop_disease_identifier_screen.dart' as crop_id;
 
 class FarmerDashboardTabScreen extends StatefulWidget {
   const FarmerDashboardTabScreen({
@@ -160,6 +161,27 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _ActionCard(
+                        title: 'AI Identify',
+                        subtitle: 'Check crop disease',
+                        icon: Icons.document_scanner,
+                        backgroundColor: const Color(0xFF8B5CF6),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const crop_id.CropDiseaseIdentifierScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _ActionCard(
                         title: 'Orders',
                         subtitle:
                             '${_controller.pendingOrdersCount} pending orders',
@@ -167,6 +189,10 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                         backgroundColor: const Color(0xFF2563EB),
                         onTap: widget.onOpenOrders,
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Container(), // Empty placeholder to keep the aspect ratio identical if wanted
                     ),
                   ],
                 ),

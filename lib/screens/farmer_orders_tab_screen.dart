@@ -4,6 +4,7 @@ import '../models/farmer_order.dart';
 import '../services/farmer_orders_service_factory.dart';
 import '../state/farmer_orders_controller.dart';
 import '../theme/app_theme.dart';
+import '../utils/invoice_generator.dart';
 import '../widgets/farmer_side_widgets.dart';
 import 'farmer_order_detail_screen.dart';
 import 'farmer_support_screen.dart';
@@ -272,7 +273,9 @@ class _FarmerOrdersTabScreenState extends State<FarmerOrdersTabScreen> {
         Row(
           children: <Widget>[
             InkWell(
-              onTap: () => _openOrderDetail(context, order),
+              onTap: () {
+                InvoiceGenerator.generateAndPrintInvoice(order);
+              },
               borderRadius: BorderRadius.circular(6),
               child: const Padding(
                 padding: EdgeInsets.symmetric(vertical: 4),

@@ -149,6 +149,70 @@ class _CartScreenState extends State<CartScreen> {
                                 DeliveryMethod.pickupFromFarm,
                               ),
                             ),
+                            if (_controller.deliveryMethod == DeliveryMethod.homeDelivery) ...[
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Delivery Address',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                decoration: InputDecoration(
+                                  hintText: 'Enter your full delivery address',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: const BorderSide(color: AppColors.inputBorder),
+                                  ),
+                                  filled: true,
+                                  fillColor: AppColors.white,
+                                  prefixIcon: const Icon(Icons.location_on, color: AppColors.primary),
+                                ),
+                                maxLines: 2,
+                                onChanged: _controller.setDeliveryAddress,
+                                controller: TextEditingController(text: _controller.deliveryAddress)..selection = TextSelection.collapsed(offset: _controller.deliveryAddress.length),
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                onPressed: () {
+                                  // Mock open map selection
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Opening map view to select location...')),
+                                  );
+                                }, 
+                                icon: const Icon(Icons.map),
+                                label: const Text('View on Map'),
+                              ),
+                            ] else ...[
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Pickup Locations',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ..._controller.items.map((item) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.location_on, size: 16, color: AppColors.textGrey),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        '${item.seller}: ${item.location.isEmpty ? 'Location unavailable' : item.location}',
+                                        style: const TextStyle(fontSize: 13, color: AppColors.textDark),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )).toSet(),
+                            ],
                             const SizedBox(height: 14),
                           ],
                         ],

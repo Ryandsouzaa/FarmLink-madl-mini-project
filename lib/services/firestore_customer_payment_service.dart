@@ -160,37 +160,70 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
           FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-    // Try creating an isolated order in farmer collection for the first line item mapping
-    if (checkoutData.lines.isNotEmpty && checkoutData.lines.first.sellerId != null && checkoutData.lines.first.sellerId!.isNotEmpty) {
-      final String sellerUid = checkoutData.lines.first.sellerId!;
+    // Fan-out orders and wallet updates to each farmer involved in the checkout
+    final Map<String, List<CustomerCheckoutLine>> linesBySeller = {};
+    for (final CustomerCheckoutLine line in checkoutData.lines) {
+      if (line.sellerId != null && line.sellerId!.isNotEmpty) {
+        linesBySeller.putIfAbsent(line.sellerId!, () => []).add(line);
+      }
+    }
+
+    for (final MapEntry<String, List<CustomerCheckoutLine>> entry in linesBySeller.entries) {
+      final String sellerUid = entry.key;
+      final List<CustomerCheckoutLine> sellerLines = entry.value;
+
+      double sellerTotal = 0.0;
+      int sellerQuantity = 0;
+      for (final CustomerCheckoutLine l in sellerLines) {
+        sellerTotal += l.quantity * l.unitPrice;
+        sellerQuantity += l.quantity.round();
+      }
+
       final DocumentReference farmerOrderRef = _firestore
           .collection(FirestoreSchema.farmerOrders)
           .doc(sellerUid)
           .collection(FirestoreSubcollections.orders)
           .doc(orderId);
-          
+
       batch.set(farmerOrderRef, <String, dynamic>{
-         'buyerName': resolvedCustomerName,
-         'orderCode': '#${orderId.toUpperCase()}',
-         'quantityKg': checkoutData.lines.first.quantity,
-         'totalPrice': checkoutData.lines.first.quantity * checkoutData.lines.first.unitPrice,
-         'orderedOn': FirestoreServiceUtils.dateLabelFrom(now),
-         'status': 'pending',
-         'deliveryAddress': resolvedLocation,
-         'paymentMethod': method.name,
+        'buyerName': resolvedCustomerName,
+        'customerUid': uid,
+        'orderCode': '#${orderId.toUpperCase()}',
+        'quantityKg': sellerQuantity,
+        'totalPrice': sellerTotal,
+        'orderedOn': FirestoreServiceUtils.dateLabelFrom(now),
+        'status': 'pending',
+        'paymentStatus': method == PaymentMethodType.cashOnDelivery ? 'pending' : 'paid',
+        'deliveryAddress': resolvedLocation,
+        'paymentMethod': method.name,
+        'subtotalAmount': sellerTotal,
+        'deliveryFee': checkoutData.deliveryFee, // or 0? They don't collect delivery fee maybe?
+        'discount': 0,
+        'totalAmount': sellerTotal + checkoutData.deliveryFee,
+        'items': sellerLines
+            .map(
+              (CustomerCheckoutLine line) => <String, dynamic>{
+                'name': line.itemName,
+                'quantityText': '${line.quantity} ${line.unitLabel}',
+                'amountText': '${line.quantity * line.unitPrice}',
+                'imageUrl': '',
+              },
+            )
+            .toList(growable: false),
+        FirestoreFields.createdAt: FieldValue.serverTimestamp(),
       });
-      
+
       final DocumentReference farmerWalletRef = _firestore
           .collection(FirestoreSchema.farmerWallet)
           .doc(sellerUid);
+          
       batch.set(farmerWalletRef, {
-        'pendingAmount': FieldValue.increment(checkoutData.lines.first.quantity * checkoutData.lines.first.unitPrice),
+        'pendingClearance': FieldValue.increment(sellerTotal),
+        FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     }
 
     await batch.commit();
-
-    await _clearCart(uid);
 
     await _clearCart(uid);
   }

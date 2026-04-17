@@ -5,6 +5,7 @@ import '../services/customer_orders_service_factory.dart';
 import '../state/customer_orders_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/customer_side_widgets.dart';
+import 'customer_order_detail_screen.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -99,11 +100,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     ..._controller.recentOrders.map((CustomerOrder order) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
-                        child: _RecentOrderCard(
-                          order: order,
-                          statusColor: _statusColor(order.status),
-                          isReordering: _controller.isReordering(order.orderId),
-                          onReorder: () => _reorder(order),
+                        child: GestureDetector(
+                           onTap: () {
+                             Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerOrderDetailScreen(order: order)));
+                           },
+                           child: _RecentOrderCard(
+                            order: order,
+                            statusColor: _statusColor(order.status),
+                            isReordering: _controller.isReordering(order.orderId),
+                            onReorder: () => _reorder(order),
+                          ),
                         ),
                       );
                     }),
@@ -122,9 +128,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     ..._controller.pastOrders.map((CustomerOrder order) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: _PastOrderCard(
-                          order: order,
-                          statusColor: _statusColor(order.status),
+                        child: GestureDetector(
+                          onTap: () {
+                             Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerOrderDetailScreen(order: order)));
+                          },
+                          child: _PastOrderCard(
+                            order: order,
+                            statusColor: _statusColor(order.status),
+                          ),
                         ),
                       );
                     }),

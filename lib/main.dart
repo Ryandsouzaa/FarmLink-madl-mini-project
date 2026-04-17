@@ -9,6 +9,7 @@ import 'screens/cart_screen.dart';
 import 'screens/consumer_home_screen.dart';
 import 'screens/farmer_add_product_screen.dart';
 import 'screens/farmer_home_screen.dart';
+import 'screens/farmer_analytics_screen.dart';
 import 'screens/farmer_support_screen.dart';
 import 'screens/login_home_screen.dart';
 import 'screens/login_screen.dart';
@@ -28,6 +29,7 @@ import 'services/firestore_seeder.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppEnvironment.loadEnvFile();
 
   final String? firebaseInitError = await _initializeFirebaseIfRequired();
 
@@ -123,6 +125,7 @@ class FarmLinkApp extends StatelessWidget {
           ConsumerHomeScreen.routeName: (_) => const ConsumerHomeScreen(),
           FarmerHomeScreen.routeName: (_) => const FarmerHomeScreen(),
           FarmerSupportScreen.routeName: (_) => const FarmerSupportScreen(),
+          FarmerAnalyticsScreen.routeName: (_) => const FarmerAnalyticsScreen(),
           FarmerAddProductScreen.routeName: (_) =>
               const FarmerAddProductScreen(),
           CartScreen.routeName: (_) => const CartScreen(),

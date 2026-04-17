@@ -99,12 +99,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Edit Profile',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w500,
+                            InkWell(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Edit Profile is not available yet.')));
+                              },
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 4.0),
+                                child: Text(
+                                  'Edit Profile',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -134,9 +142,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ...profile.recentOrders.map((CustomerProfileOrder order) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _ProfileOrderCard(
-                        order: order,
-                        statusColor: _statusColor(order.status),
+                      child: InkWell(
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening Order ${order.id}...')));
+                        },
+                        child: _ProfileOrderCard(
+                          order: order,
+                          statusColor: _statusColor(order.status),
+                        ),
                       ),
                     );
                   }),
@@ -154,9 +167,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: profile.favoriteShops
                         .map((CustomerFavoriteShop shop) {
-                          return _FavoriteShop(
-                            name: shop.name,
-                            category: shop.category,
+                          return InkWell(
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening ${shop.name}...')));
+                            },
+                            child: _FavoriteShop(
+                              name: shop.name,
+                              category: shop.category,
+                            ),
                           );
                         })
                         .toList(growable: false),
@@ -174,7 +192,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ...profile.reviews.map((CustomerReview review) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: _ReviewCard(review: review),
+                      child: InkWell(
+                        onTap: () {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening review for ${review.shop}...')));
+                        },
+                        child: _ReviewCard(review: review),
+                      ),
                     );
                   }),
                 ] else

@@ -38,15 +38,21 @@ class _CustomerHomeTabScreenState extends State<CustomerHomeTabScreen> {
     return AnimatedBuilder(
       animation: _controller,
       builder: (BuildContext context, Widget? child) {
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+        return RefreshIndicator(
+          onRefresh: _controller.loadCatalog,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
                 CustomerAppHeader(onCartTap: widget.onOpenCart, showCart: true),
                 const SizedBox(height: 12),
-                const CustomerSearchBar(hint: 'Search products...'),
+                CustomerSearchBar(
+                  hint: 'Search products...',
+                  onChanged: _controller.setSearchQuery,
+                ),
                 const SizedBox(height: 10),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -126,11 +132,15 @@ class _CustomerHomeTabScreenState extends State<CustomerHomeTabScreen> {
                       return _ProductCard(
                         product: product,
                         isAdding: _controller.isAddingToCart(product.id),
+                        isWishlisted: _controller.isWishlisted(product.id),
                         onAdd: () => _addToCart(product),
+                        onToggleWishlist: () =>
+                            _controller.toggleWishlist(product.id),
                       );
                     },
                   ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -226,11 +236,15 @@ class _ProductCard extends StatelessWidget {
     required this.product,
     required this.onAdd,
     required this.isAdding,
+    required this.isWishlisted,
+    required this.onToggleWishlist,
   });
 
   final CustomerProduct product;
   final VoidCallback onAdd;
   final bool isAdding;
+  final bool isWishlisted;
+  final VoidCallback onToggleWishlist;
 
   @override
   Widget build(BuildContext context) {
@@ -267,10 +281,36 @@ class _ProductCard extends StatelessWidget {
                   ),
                 ),
               ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: GestureDetector(
+                  onTap: onToggleWishlist,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.9),
+                      shape: BoxShape.circle,
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      isWishlisted ? Icons.favorite : Icons.favorite_border,
+                      size: 16,
+                      color: isWishlisted ? Colors.red : AppColors.textGrey,
+                    ),
+                  ),
+                ),
+              ),
               if (product.badge != null)
                 Positioned(
                   top: 8,
-                  right: 8,
+                  left: 8,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,

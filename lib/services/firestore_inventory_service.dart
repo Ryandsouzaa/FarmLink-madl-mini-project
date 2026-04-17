@@ -19,8 +19,8 @@ class FirestoreInventoryService implements InventoryService {
     final String uid = FirestoreServiceUtils.currentUid;
     final QuerySnapshot<Map<String, dynamic>> snapshot;
     try {
-      snapshot = await _collection()
-        .where(FirestoreFields.ownerUid, isEqualTo: currentUid)
+      snapshot = await _collection
+        .where(FirestoreFields.ownerUid, isEqualTo: uid)
         .orderBy(FirestoreFields.createdAt, descending: true)
         .get();
     } catch (_) {
@@ -32,7 +32,7 @@ class FirestoreInventoryService implements InventoryService {
           final Map<String, dynamic> data = doc.data();
           return _listingFromMap(<String, dynamic>{'id': doc.id, ...data});
         })
-        .toList(growable: false);
+        .toList(); // growable must be true so we can insert into it
   }
 
   @override

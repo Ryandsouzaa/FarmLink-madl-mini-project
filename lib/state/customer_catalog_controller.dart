@@ -13,6 +13,9 @@ class CustomerCatalogController extends ChangeNotifier {
   List<CustomerProduct> _products = <CustomerProduct>[];
   CustomerCatalogCategory _selectedCategory = CustomerCatalogCategory.allItems;
   final Set<String> _addingProductIds = <String>{};
+  final Set<String> _wishlistedIds = <String>{};
+
+  String _searchQuery = '';
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -24,15 +27,41 @@ class CustomerCatalogController extends ChangeNotifier {
   CustomerCatalogCategory get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  String get searchQuery => _searchQuery;
 
   List<CustomerProduct> get filteredProducts {
-    if (_selectedCategory == CustomerCatalogCategory.allItems) {
-      return products;
+    List<CustomerProduct> filtered = _products;
+
+    if (_selectedCategory != CustomerCatalogCategory.allItems) {
+      filtered = filtered
+          .where((CustomerProduct item) => item.category == _selectedCategory)
+          .toList(growable: false);
     }
 
-    return _products
-        .where((CustomerProduct item) => item.category == _selectedCategory)
-        .toList(growable: false);
+    if (_searchQuery.isNotEmpty) {
+      final String query = _searchQuery.toLowerCase();
+      filtered = filtered
+          .where((CustomerProduct item) => item.name.toLowerCase().contains(query))
+          .toList(growable: false);
+    }
+
+    return filtered;
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  bool isWishlisted(String productId) => _wishlistedIds.contains(productId);
+
+  void toggleWishlist(String productId) {
+    if (_wishlistedIds.contains(productId)) {
+      _wishlistedIds.remove(productId);
+    } else {
+      _wishlistedIds.add(productId);
+    }
+    notifyListeners();
   }
 
   bool isAddingToCart(String productId) {

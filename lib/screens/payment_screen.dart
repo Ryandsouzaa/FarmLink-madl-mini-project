@@ -423,6 +423,22 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   Future<void> _submitPayment(CustomerCheckoutData checkout) async {
+    // Simulate payment screen before actual backend submission
+    final bool? simulatedSuccess = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return _PaymentSimulationDialog(
+          method: _controller.selectedMethod,
+          amount: checkout.total,
+        );
+      },
+    );
+
+    if (simulatedSuccess != true || !mounted) {
+      return;
+    }
+
     final bool success = await _controller.submitPayment(
       mobileNumber: _mobileController.text.trim(),
     );
@@ -434,6 +450,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Payment initiated successfully')),
+      );
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        '/home',
+        (Route<dynamic> route) => false,
       );
       return;
     }
@@ -460,6 +480,85 @@ class _PaymentScreenState extends State<PaymentScreen> {
       subtotal: 0,
       deliveryFee: 0,
       total: 0,
+    );
+  }
+}
+
+class _PaymentSimulationDialog extends StatefulWidget {
+  const _PaymentSimulationDialog({required this.method, required this.amount});
+  
+  final PaymentMethodType method;
+  final double amount;
+
+  @override
+  State<_PaymentSimulationDialog> createState() => _PaymentSimulationDialogState();
+}
+
+class _PaymentSimulationDialogState extends State<_PaymentSimulationDialog> {
+  bool _processing = false;
+  final TextEditingController _pinController = TextEditingController();
+
+  void _onConfirm() async {
+    setState(() => _processing = true);
+    await Future.delayed(const Duration(seconds: 2));
+    if (mounted) {
+      Navigator.of(context).pop(true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_processing) {
+      return AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(widget.method == PaymentMethodType.cashOnDelivery ? 'Verifying...' : 'Processing Payment...'),
+          ],
+        ),
+      );
+    }
+
+    if (widget.method == PaymentMethodType.cashOnDelivery) {
+      return AlertDialog(
+        title: const Text('Confirm Order'),
+        content: Text('You will pay RS ${widget.amount.toStringAsFixed(2)} when the order arrives.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          ElevatedButton(onPressed: _onConfirm, child: const Text('Confirm COD')),
+        ],
+      );
+    }
+
+    // Require PIN for mobile wallet or bank transfer
+    return AlertDialog(
+      title: Text('Pay RS ${widget.amount.toStringAsFixed(2)}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Enter your 4-digit ${widget.method == PaymentMethodType.mobileWallet ? 'Wallet' : 'Bank'} PIN to authenticate this payment.'),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _pinController,
+            keyboardType: TextInputType.number,
+            obscureText: true,
+            maxLength: 4,
+            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '****'),
+          )
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        ElevatedButton(
+          onPressed: () {
+            if (_pinController.text.length == 4) _onConfirm();
+          }, 
+          child: const Text('Pay Now'),
+        ),
+      ],
     );
   }
 }

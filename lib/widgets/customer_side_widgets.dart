@@ -96,9 +96,10 @@ class CustomerAppHeader extends StatelessWidget {
 }
 
 class CustomerSearchBar extends StatelessWidget {
-  const CustomerSearchBar({super.key, required this.hint});
+  const CustomerSearchBar({super.key, required this.hint, this.onChanged});
 
   final String hint;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -114,12 +115,21 @@ class CustomerSearchBar extends StatelessWidget {
         children: <Widget>[
           const Icon(Icons.search, size: 18, color: AppColors.cardBorder),
           const SizedBox(width: 8),
-          Text(
-            hint,
-            style: const TextStyle(
-              color: AppColors.cardBorder,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: TextField(
+              onChanged: onChanged,
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(
+                  color: AppColors.cardBorder,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.only(bottom: 2),
+              ),
+              style: const TextStyle(fontSize: 14, color: AppColors.textDark),
             ),
           ),
         ],

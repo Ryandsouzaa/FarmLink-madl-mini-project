@@ -13,7 +13,7 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
   final FirebaseFirestore _firestore;
 
   CollectionReference<Map<String, dynamic>> get _productsCollection =>
-      _firestore.collection(FirestoreSchema.products);
+      _firestore.collection(FirestoreSchema.farmerListings);
 
   @override
   Future<List<CustomerCatalogCategory>> fetchCategories() async {
@@ -70,7 +70,8 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
       transaction.set(itemRef, <String, dynamic>{
         'id': product.id,
         'name': product.name,
-        'seller': FirestoreServiceUtils.asString(productData['seller']) ?? '',
+        'seller': FirestoreServiceUtils.asString(productData['ownerUid']) ?? 
+                  FirestoreServiceUtils.asString(productData['seller']) ?? '',
         'location':
             FirestoreServiceUtils.asString(productData['location']) ?? '',
         'imageUrl': product.imageUrl,
@@ -112,7 +113,8 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
   }
 
   CustomerProduct _productFromMap(Map<String, dynamic> map) {
-    final String name = FirestoreServiceUtils.asString(map['name']) ?? '';
+    final String name = FirestoreServiceUtils.asString(map['cropName']) ?? 
+                          FirestoreServiceUtils.asString(map['name']) ?? '';
     final CustomerCatalogCategory category = FirestoreServiceUtils.enumByName(
       CustomerCatalogCategory.values,
       map['category'],
@@ -125,17 +127,15 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
           DateTime.now().microsecondsSinceEpoch.toString(),
       name: name,
       subtitle:
-          FirestoreServiceUtils.asString(map['subtitle']) ??
           FirestoreServiceUtils.asString(map['description']) ??
+          FirestoreServiceUtils.asString(map['subtitle']) ??
           '',
       pricePerUnit:
-          FirestoreServiceUtils.asDouble(map['pricePerUnit']) ??
           FirestoreServiceUtils.asDouble(map['pricePerKg']) ??
+          FirestoreServiceUtils.asDouble(map['pricePerUnit']) ??
           0,
       unitLabel:
-          FirestoreServiceUtils.asString(map['unitLabel']) ??
-          FirestoreServiceUtils.asString(map['unit']) ??
-          '',
+          FirestoreServiceUtils.asString(map['unit']) ?? 'kg',
       imageUrl: FirestoreServiceUtils.asString(map['imageUrl']) ?? '',
       category: category,
       badge: FirestoreServiceUtils.asString(map['badge']),

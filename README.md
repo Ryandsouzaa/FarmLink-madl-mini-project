@@ -1,6 +1,9 @@
 # mad_mini_project
 
-A new Flutter project.
+A new Flutter project for FarmLink.
+
+## Project Status
+Please check `COPILOT_HANDOFF.md` for current project context, development progress, and what to work on next.
 
 ## Getting Started
 

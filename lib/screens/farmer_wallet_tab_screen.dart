@@ -245,6 +245,34 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
   }
 
   Future<void> _requestWithdrawal() async {
+    final String? method = await showDialog<String>(
+      context: context,
+      builder: (BuildContext ctx) {
+        return AlertDialog(
+          title: const Text('Withdraw Funds'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.phone_android, color: AppColors.primary),
+                title: const Text('Mobile Wallet (M-Pesa/M-Paisa)'),
+                onTap: () => Navigator.pop(ctx, 'mobile'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_balance, color: AppColors.primary),
+                title: const Text('Direct Bank Transfer'),
+                onTap: () => Navigator.pop(ctx, 'bank'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (method == null) {
+      return; 
+    }
+
     final bool success = await _controller.requestWithdrawal();
 
     if (!mounted) {
@@ -254,7 +282,7 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
     if (success) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Withdrawal initiated')));
+      ).showSnackBar(SnackBar(content: Text('Withdrawal via $method initiated')));
       return;
     }
 
