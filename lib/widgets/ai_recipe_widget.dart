@@ -61,7 +61,7 @@ class _AIRecipeWidgetState extends State<AIRecipeWidget> {
     });
 
     try {
-      final model = GenerativeModel(model: 'gemini-1.5-flash-latest', apiKey: apiKey);
+      final model = GenerativeModel(model: 'gemini-flash-latest', apiKey: apiKey);
 
       final ingredientNames = widget.cartItems.map((i) => i.name).join(', ');
       final prompt =

@@ -10,17 +10,24 @@ class CustomerDeliveryController extends ChangeNotifier {
     : _deliveryService = deliveryService;
 
   final CustomerDeliveryService _deliveryService;
-  StreamSubscription<CustomerDeliveryTracking>? _trackingSubscription;
+  StreamSubscription<List<CustomerDeliveryTracking>>? _trackingSubscription;
 
+  List<CustomerDeliveryTracking> _trackings = [];
   CustomerDeliveryTracking? _tracking;
   bool _isLoading = false;
   bool _isUpdatingOption = false;
   String? _errorMessage;
 
+  List<CustomerDeliveryTracking> get trackings => _trackings;
   CustomerDeliveryTracking? get tracking => _tracking;
   bool get isLoading => _isLoading;
   bool get isUpdatingOption => _isUpdatingOption;
   String? get errorMessage => _errorMessage;
+
+  void selectTracking(CustomerDeliveryTracking tracking) {
+    _tracking = tracking;
+    notifyListeners();
+  }
 
   Future<void> loadTracking() async {
     _isLoading = true;
@@ -30,9 +37,16 @@ class CustomerDeliveryController extends ChangeNotifier {
     try {
       _tracking = await _deliveryService.fetchTracking();
       await _trackingSubscription?.cancel();
-      _trackingSubscription = _deliveryService.watchTracking().listen(
-        (CustomerDeliveryTracking tracking) {
-          _tracking = tracking;
+      _trackingSubscription = _deliveryService.watchAllTrackings().listen(
+        (List<CustomerDeliveryTracking> trackings) {
+          _trackings = trackings;
+          if (_tracking != null) {
+            _tracking = _trackings.firstWhere(
+                (t) => t.orderCode == _tracking!.orderCode, 
+                orElse: () => _trackings.isNotEmpty ? _trackings.first : _tracking!);
+          } else if (_trackings.isNotEmpty) {
+            _tracking = _trackings.first;
+          }
           notifyListeners();
         },
         onError: (Object error) {

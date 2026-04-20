@@ -20,7 +20,29 @@ class FirestoreFarmerSupportService implements FarmerSupportService {
         .get();
 
     if (!snapshot.exists || snapshot.data() == null) {
-      throw StateError('Support configuration is missing.');
+      // Return default data if config is missing in Firestore
+      return const FarmerSupportData(
+        heading: 'How can we help?',
+        subheading: 'Find answers, connect with experts, and resolve your issues.',
+        options: [
+          FarmerHelpOption(
+            type: FarmerHelpOptionType.faqsGuides,
+            title: 'FAQs & Guides',
+            description: 'Find answers to common questions',
+            actionLabel: 'Browse',
+          ),
+          FarmerHelpOption(
+            type: FarmerHelpOptionType.chatSupport,
+            title: 'Chat with us',
+            description: 'Talk to an expert (Average wait: 2 mins)',
+            actionLabel: 'Start Chat',
+          ),
+        ],
+        quickActions: [
+          FarmerQuickAction(type: FarmerQuickActionType.contactSupport, label: 'Call'),
+          FarmerQuickAction(type: FarmerQuickActionType.emailSupport, label: 'Email'),
+        ],
+      );
     }
 
     final Map<String, dynamic> data = snapshot.data()!;

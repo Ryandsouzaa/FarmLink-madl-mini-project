@@ -64,32 +64,42 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
                 else
                   _buildWalletSummary(summary),
                 const SizedBox(height: 12),
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: <Widget>[
                     _WalletAction(
                       icon: Icons.account_balance,
-                      iconBg: Color(0xFFDBEAFE),
-                      iconColor: Color(0xFF2563EB),
+                      iconBg: const Color(0xFFDBEAFE),
+                      iconColor: const Color(0xFF2563EB),
                       label: 'Bank\nTransfer',
+                      onTap: _requestWithdrawal,
                     ),
                     _WalletAction(
                       icon: Icons.account_balance_wallet,
-                      iconBg: Color(0xFFEDE9FE),
-                      iconColor: Color(0xFF7C3AED),
+                      iconBg: const Color(0xFFEDE9FE),
+                      iconColor: const Color(0xFF7C3AED),
                       label: 'Mobile\nWallet',
+                      onTap: _requestWithdrawal,
                     ),
                     _WalletAction(
                       icon: Icons.receipt_long,
-                      iconBg: Color(0xFFFFEDD5),
-                      iconColor: Color(0xFFEA580C),
+                      iconBg: const Color(0xFFFFEDD5),
+                      iconColor: const Color(0xFFEA580C),
                       label: 'Invoices',
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('No unfulfilled invoices at the moment.')),
+                        );
+                      },
                     ),
                     _WalletAction(
                       icon: Icons.insights,
-                      iconBg: Color(0xFFD1FAE5),
+                      iconBg: const Color(0xFFD1FAE5),
                       iconColor: AppColors.primary,
                       label: 'Analytics',
+                      onTap: () {
+                        Navigator.pushNamed(context, '/farmer-analytics');
+                      },
                     ),
                   ],
                 ),
@@ -443,21 +453,19 @@ class _WalletAction extends StatelessWidget {
     required this.iconBg,
     required this.iconColor,
     required this.label,
+    required this.onTap,
   });
 
   final IconData icon;
   final Color iconBg;
   final Color iconColor;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$label feature coming soon!')),
-        );
-      },
+      onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Padding(
         padding: const EdgeInsets.all(4.0),

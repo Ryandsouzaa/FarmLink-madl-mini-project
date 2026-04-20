@@ -53,6 +53,11 @@ class MockCustomerDeliveryService implements CustomerDeliveryService {
   }
 
   @override
+  Stream<List<CustomerDeliveryTracking>> watchAllTrackings() {
+    return _controller.stream.map((t) => [t]);
+  }
+
+  @override
   Future<CustomerDeliveryTracking> setDeliveryOption(
     DeliveryOption option,
   ) async {

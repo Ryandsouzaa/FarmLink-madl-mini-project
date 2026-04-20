@@ -5,5 +5,7 @@ abstract class CustomerDeliveryService {
 
   Stream<CustomerDeliveryTracking> watchTracking();
 
+  Stream<List<CustomerDeliveryTracking>> watchAllTrackings();
+
   Future<CustomerDeliveryTracking> setDeliveryOption(DeliveryOption option);
 }

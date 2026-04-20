@@ -55,6 +55,7 @@ dependencies:
   speech_to_text: ^7.3.0
   geolocator: ^14.0.2
   weather: ^3.2.1
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

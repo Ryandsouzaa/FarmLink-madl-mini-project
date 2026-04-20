@@ -69,7 +69,7 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
         child: SafeArea(
           top: false,
           child: DefaultTabController(
-            length: 2,
+            length: 1,
             child: Column(
               children: <Widget>[
                 const SizedBox(
@@ -79,18 +79,12 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
                     labelColor: AppColors.primary,
                     unselectedLabelColor: AppColors.textGrey,
                     dividerColor: AppColors.inputBorder,
-                    tabs: <Widget>[
-                      Tab(text: 'AI Assistant'),
-                      Tab(text: 'My Tickets'),
-                    ],
+tabs: <Widget>[Tab(text: 'My Tickets')],
                   ),
                 ),
                 Expanded(
                   child: TabBarView(
                     children: <Widget>[
-                      // TAB 1: Real AI Gemini Chatbot
-                      const Center(child: Text('AI Assistant currently unavailable')),
-                      // TAB 2: Legacy Support Tickets
                       AnimatedBuilder(
                         animation: _controller,
                         builder: (BuildContext context, Widget? child) {

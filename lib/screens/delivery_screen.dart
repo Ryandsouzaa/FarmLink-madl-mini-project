@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../models/customer_delivery.dart';
 import '../services/customer_delivery_service_factory.dart';
 import '../state/customer_delivery_controller.dart';
@@ -47,6 +49,37 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
               children: <Widget>[
                 const CustomerAppHeader(),
                 const SizedBox(height: 12),
+                if (_controller.trackings.length > 1) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.inputBorder),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<CustomerDeliveryTracking>(
+                        isExpanded: true,
+                        value: _controller.trackings.firstWhere(
+                            (t) => t.orderCode == tracking?.orderCode,
+                            orElse: () => _controller.trackings.first),
+                        onChanged: (CustomerDeliveryTracking? newTracking) {
+                          if (newTracking != null) {
+                            _controller.selectTracking(newTracking);
+                          }
+                        },
+                        items: _controller.trackings
+                            .map((CustomerDeliveryTracking t) => DropdownMenuItem<CustomerDeliveryTracking>(
+                                  value: t,
+                                  child: Text('Order ${t.orderCode} - ${t.statusLabel}'),
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_controller.isLoading && tracking == null)
                   const _DeliveryStatusCard(
                     title: 'Loading tracking...',
@@ -178,14 +211,30 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                             ),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
-                            onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Opening maps for navigation...',
+                            onPressed: () async {
+                              final double? lat = tracking.destinationLat;
+                              final double? lng = tracking.destinationLng;
+                              if (lat != null && lng != null) {
+                                final Uri url = Uri.parse(
+                                    'https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+                                try {
+                                  await launchUrl(url, mode: LaunchMode.externalApplication);
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Could not open maps.'),
+                                      ),
+                                    );
+                                  }
+                                }
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Location not available.'),
                                   ),
-                                ),
-                              );
+                                );
+                              }
                             },
                             icon: const Icon(Icons.navigation),
                             label: const Text('Navigate to Farm'),

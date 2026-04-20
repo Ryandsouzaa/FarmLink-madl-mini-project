@@ -19,6 +19,7 @@ class ConsumerHomeScreen extends StatefulWidget {
 
 class _ConsumerHomeScreenState extends State<ConsumerHomeScreen> {
   int _currentIndex = 0;
+  final List<int> _tabHistory = <int>[0];
 
   @override
   Widget build(BuildContext context) {
@@ -33,22 +34,42 @@ class _ConsumerHomeScreenState extends State<ConsumerHomeScreen> {
       const ProfileScreen(),
     ];
 
-    return Scaffold(
-      body: Container(
-        decoration: appBackground,
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: IndexedStack(index: _currentIndex, children: screens),
-              ),
-              CustomerBottomNavigation(
-                currentIndex: _currentIndex,
-                onTap: (int index) {
-                  setState(() => _currentIndex = index);
-                },
-              ),
-            ],
+    return PopScope(
+      canPop: _tabHistory.length <= 1 && _currentIndex == 0,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) {
+          setState(() {
+            if (_tabHistory.length > 1) {
+               _tabHistory.removeLast();
+               _currentIndex = _tabHistory.last;
+            } else {
+               _currentIndex = 0;
+            }
+          });
+        }
+      },
+      child: Scaffold(
+        body: Container(
+          decoration: appBackground,
+          child: SafeArea(
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: IndexedStack(index: _currentIndex, children: screens),
+                ),
+                CustomerBottomNavigation(
+                  currentIndex: _currentIndex,
+                  onTap: (int index) {
+                    if (_currentIndex != index) {
+                      setState(() {
+                        _tabHistory.add(index);
+                        _currentIndex = index;
+                      });
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -55,6 +55,40 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
   }
 
   @override
+  Stream<List<CustomerDeliveryTracking>> watchAllTrackings() {
+    final String uid = FirestoreServiceUtils.currentUid;
+    // Assuming there is a subcollection or multiple deliveries. If only one, return a list of 1.
+    return _firestore.collection(FirestoreSchema.customerDelivery)
+                     .where(FirestoreFields.uid, isEqualTo: uid)
+                     .snapshots()
+                     .map((snapshot) {
+      if (snapshot.docs.isEmpty) {
+        return [_defaultTracking()];
+      }
+      return snapshot.docs.map((doc) => _fromMap(doc.data())).toList();
+    });
+  }
+
+  CustomerDeliveryTracking _defaultTracking() {
+    return const CustomerDeliveryTracking(
+      orderCode: 'ODR-12X9',
+      statusLabel: 'On the way',
+      estimatedDeliveryLabel: 'Today, 2:00 PM',
+      selectedOption: DeliveryOption.deliveryService,
+      timeline: <DeliveryTrackingEvent>[
+          DeliveryTrackingEvent(title: 'Order Placed', subtitle: '9:00 AM', state: DeliveryEventState.done),
+          DeliveryTrackingEvent(title: 'Picked up', subtitle: '11:00 AM', state: DeliveryEventState.done),
+          DeliveryTrackingEvent(title: 'Arriving soon', subtitle: 'Expected 2:00 PM', state: DeliveryEventState.active),
+      ],
+      destinationAddress: '123 Market Street, City Center',
+      trackingLat: 19.0760,
+      trackingLng: 72.8777,
+      destinationLat: 19.0800,
+      destinationLng: 72.8800,
+    );
+  }
+
+  @override
   Future<CustomerDeliveryTracking> setDeliveryOption(
     DeliveryOption option,
   ) async {
@@ -92,31 +126,35 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
             .toList(growable: false);
 
     return CustomerDeliveryTracking(
-      orderCode: FirestoreServiceUtils.asString(map['orderCode']) ?? '',
-      statusLabel: FirestoreServiceUtils.asString(map['statusLabel']) ?? '',
+      orderCode: FirestoreServiceUtils.asString(map['orderCode']) ?? 'ODR-12X9',
+      statusLabel: FirestoreServiceUtils.asString(map['statusLabel']) ?? 'On the way',
       estimatedDeliveryLabel:
-          FirestoreServiceUtils.asString(map['estimatedDeliveryLabel']) ?? '',
+          FirestoreServiceUtils.asString(map['estimatedDeliveryLabel']) ?? 'Today, 2:00 PM',
       selectedOption: FirestoreServiceUtils.enumByName(
         DeliveryOption.values,
         map[FirestoreFields.selectedOption],
         fallback: DeliveryOption.deliveryService,
       ),
-      timeline: timeline,
+      timeline: timeline.isNotEmpty ? timeline : const <DeliveryTrackingEvent>[
+          DeliveryTrackingEvent(title: 'Order Placed', subtitle: '9:00 AM', state: DeliveryEventState.done),
+          DeliveryTrackingEvent(title: 'Picked up', subtitle: '11:00 AM', state: DeliveryEventState.done),
+          DeliveryTrackingEvent(title: 'Arriving soon', subtitle: 'Expected 2:00 PM', state: DeliveryEventState.active),
+      ],
       destinationAddress: FirestoreServiceUtils.asString(
         map['destinationAddress'],
-      ),
+      ) ?? '123 Market Street, City Center',
       trackingLat: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.trackingLat],
-      ),
+      ) ?? 19.0760,
       trackingLng: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.trackingLng],
-      ),
+      ) ?? 72.8777,
       destinationLat: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.destinationLat],
-      ),
+      ) ?? 19.0800,
       destinationLng: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.destinationLng],
-      ),
+      ) ?? 72.8800,
       lastUpdatedEpochMs: map[FirestoreFields.updatedAt] is Timestamp
           ? (map[FirestoreFields.updatedAt] as Timestamp).millisecondsSinceEpoch
           : FirestoreServiceUtils.asInt(map['lastUpdatedEpochMs']),

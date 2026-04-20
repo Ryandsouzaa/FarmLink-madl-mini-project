@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/customer_profile.dart';
 import '../services/customer_profile_service_factory.dart';
 import '../state/customer_profile_controller.dart';
+import '../state/auth_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/customer_side_widgets.dart';
+import 'login_home_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -200,6 +203,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     );
                   }),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        context.read<AuthController>().logout();
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          LoginHomeScreen.routeName,
+                          (Route<dynamic> route) => false,
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFFEF4444),
+                        side: const BorderSide(color: Color(0xFFEF4444)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(Icons.logout),
+                      label: const Text('Log Out'),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                 ] else
                   const _ProfileStatusCard(
                     title: 'Profile unavailable',

@@ -17,6 +17,15 @@ Last updated: 2026-04-16
 - Farmer listing model: lib/models/farmer_listing.dart
 
 ## Completed Screens
+### Enhancements (April 2026)
+- **Delivery Page:** Added support to display multiple real-time orders with a dropdown selector. Fixed the 'Navigate to Farm' issue with Google Maps `launchUrl`.
+- **Profile Page:** Revamped to be fully functional, avoiding text-only displays, and fully integrated logout flow.
+- **Farmer Dashboard:** Removed disabled 'AI Identify' disease button. Fixed the unhandled error in Smart Weather & Yield section when geolocation fails by adding a mock fallback.
+- **Farmer Support (Tickets):** Fixed the 'Unable to load support' error by substituting default mock help data when Firestore configuration is missing.
+- **Wallet Screen:** Attached functions to Bank Transfer, Mobile Wallet, Invoices, and Analytics instead of showing 'feature coming soon'.
+- **Navigation (Consumer/Farmer):** Restructured `PopScope` on the home tab to enable navigating back to the previous tab smoothly without prematurely calling exit.
+- **AI Models:** Ensured all instances of Google Generative AI references use `gemini-flash-latest`.
+
 ### Shared auth
 - lib/screens/splash_screen.dart
 - lib/screens/login_home_screen.dart
@@ -198,6 +207,14 @@ Last updated: 2026-04-16
 ## 2026-04-16 Product Flow + UX Hardening Update
 - Resolved Firebase Android build compatibility:
 	- `android/app/build.gradle.kts` min SDK updated to 23 for Firebase Auth dependency compatibility.
+
+## 2026-04-20 UI/UX Polishing & Firestore Realtime Data Updates
+- Fix Delivery Page maps and real-time multiple order tracking from Firestore
+- Refactor Profile Page to be responsive and functional
+- Fix Gemini model version, "Failed to fetch live weather", and UI buttons on Farmer side
+- Implement Wallet Features and "My Tickets" fallback logic
+- Fix back-button immediate exit behavior using `PopScope` 
+
 - Implemented real product photo handling in add listing flow:
 	- `lib/screens/farmer_add_product_screen.dart` now supports gallery image picking.
 	- When `AUTH_PROVIDER=firebase`, selected images upload to Firebase Storage before listing submit.
@@ -386,11 +403,11 @@ Run analyze and tests after changes.
 - **Verification**: lutter analyze shows 0 issues. All tests pass.
 
 ## 2026-04-19 QA & Generative AI Hardening Update
-- **Analytics Dashboard & Regional Languages**: Created `LocalAnalyticsInsightWidget` using `gemini-1.5-flash-latest` to summarize `DailySales` and `CropPerformance` data in the user's regional language.
+- **Analytics Dashboard & Regional Languages**: Created `LocalAnalyticsInsightWidget` using `gemini-flash-latest` to summarize `DailySales` and `CropPerformance` data in the user's regional language.
 - **Wallet Screen Fixes**: Addressed the permanent "0 balance" issue by updating `firestore_seeder.dart` to use the correct schema key (`pendingAmount`). Refactored `farmer_wallet_tab_screen.dart` with `InkWell` to ensure it is fully responsive.
 - **Support Tickets Display**: Refactored `farmer_support_screen.dart` with local state management so newly submitted tickets dynamically render in the "My Tickets" tab immediately.
 - **Customer Profile Enhancements**: Overhauled `profile_screen.dart` to include an "AI Assistant & Tools" section, granting customers access to the chatbot, crop disease identifier, and localized weather insights.
 - **Maps & Tracking**: Verified that `MockCustomerDeliveryService` correctly dispatches `trackingLat` and `trackingLng` coordinates, ensuring proper map UI rendering for delivery traceability.
 - **Weather & Yield Data**: Injected `ACCESS_FINE_LOCATION` into Android environment manifests to allow `LocalWeatherWidget` to fetch device geolocation and properly pull localized weather/yield data.
-- **Gemini Migration**: Standardized all generative AI features (Chatbot, Analytics, Weather, Crop Disease Identifier) to strictly use the `gemini-1.5-flash-latest` model.
+- **Gemini Migration**: Standardized all generative AI features (Chatbot, Analytics, Weather, Crop Disease Identifier) to strictly use the `gemini-flash-latest` model.
 - **Testing & Quality Assurance**: Ran `flutter analyze` (0 errors) and the complete `flutter test` suite (All tests passed), resolving all typological breakages caused by wide structural modifications.

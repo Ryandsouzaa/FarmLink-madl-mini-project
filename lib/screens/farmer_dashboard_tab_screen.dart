@@ -162,17 +162,7 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _ActionCard(
-                        title: 'AI Identify',
-                        subtitle: 'Check crop disease',
-                        icon: Icons.document_scanner,
-                        backgroundColor: const Color(0xFF8B5CF6),
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('AI disease identifier currently disabled.')),
-                          );
-                        },
-                      ),
+                      child: Container(),
                     ),
                   ],
                 ),

@@ -24,11 +24,13 @@ class FarmerHomeScreen extends StatefulWidget {
 
 class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   int _currentIndex = 0;
+  final List<int> _tabHistory = <int>[0];
   FarmerOrdersView _ordersView = FarmerOrdersView.orders;
 
   void _openOrders() {
     setState(() {
       _currentIndex = 1;
+      _tabHistory.add(1);
       _ordersView = FarmerOrdersView.orders;
     });
   }
@@ -36,12 +38,16 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
   void _openMessages() {
     setState(() {
       _currentIndex = 1;
+      _tabHistory.add(1);
       _ordersView = FarmerOrdersView.messages;
     });
   }
 
   void _openShop() {
-    setState(() => _currentIndex = 3);
+    setState(() {
+      _currentIndex = 3;
+      _tabHistory.add(3);
+    });
   }
 
   @override
@@ -83,27 +89,45 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
       ),
     ];
 
-    return Scaffold(
-      body: Container(
-        decoration: appBackground,
-        child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: IndexedStack(index: _currentIndex, children: tabs),
-              ),
-              FarmerBottomNavigation(
-                currentIndex: _currentIndex,
-                onTap: (int index) {
-                  setState(() {
-                    _currentIndex = index;
-                    if (_currentIndex == 1) {
-                      _ordersView = FarmerOrdersView.orders;
+    return PopScope(
+      canPop: _tabHistory.length <= 1 && _currentIndex == 0,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) {
+          setState(() {
+            if (_tabHistory.length > 1) {
+              _tabHistory.removeLast();
+              _currentIndex = _tabHistory.last;
+            } else {
+              _currentIndex = 0;
+            }
+          });
+        }
+      },
+      child: Scaffold(
+        body: Container(
+          decoration: appBackground,
+          child: SafeArea(
+            child: Column(
+              children: <Widget>[
+                Expanded(
+                  child: IndexedStack(index: _currentIndex, children: tabs),
+                ),
+                FarmerBottomNavigation(
+                  currentIndex: _currentIndex,
+                  onTap: (int index) {
+                    if (_currentIndex != index) {
+                      setState(() {
+                        _tabHistory.add(index);
+                        _currentIndex = index;
+                        if (_currentIndex == 1) {
+                          _ordersView = FarmerOrdersView.orders;
+                        }
+                      });
                     }
-                  });
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
