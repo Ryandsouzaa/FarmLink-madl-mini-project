@@ -37,7 +37,9 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
   @override
   Stream<CustomerDeliveryTracking> watchTracking() {
     final String uid = FirestoreServiceUtils.currentUid;
-    return _docRef(uid).snapshots().map((DocumentSnapshot<Map<String, dynamic>> snapshot) {
+    return _docRef(uid).snapshots().map((
+      DocumentSnapshot<Map<String, dynamic>> snapshot,
+    ) {
       if (!snapshot.exists || snapshot.data() == null) {
         return const CustomerDeliveryTracking(
           orderCode: '',
@@ -69,8 +71,8 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
 
   CustomerDeliveryTracking _fromMap(Map<String, dynamic> map) {
     final List<DeliveryTrackingEvent> timeline =
-      (map[FirestoreFields.timeline] is List
-        ? map[FirestoreFields.timeline] as List<dynamic>
+        (map[FirestoreFields.timeline] is List
+                ? map[FirestoreFields.timeline] as List<dynamic>
                 : <dynamic>[])
             .map((dynamic item) {
               final Map<String, dynamic> event = item is Map<String, dynamic>
@@ -103,20 +105,21 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
       destinationAddress: FirestoreServiceUtils.asString(
         map['destinationAddress'],
       ),
-      trackingLat: FirestoreServiceUtils.asDouble(map[FirestoreFields.trackingLat]),
-      trackingLng: FirestoreServiceUtils.asDouble(map[FirestoreFields.trackingLng]),
+      trackingLat: FirestoreServiceUtils.asDouble(
+        map[FirestoreFields.trackingLat],
+      ),
+      trackingLng: FirestoreServiceUtils.asDouble(
+        map[FirestoreFields.trackingLng],
+      ),
       destinationLat: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.destinationLat],
       ),
       destinationLng: FirestoreServiceUtils.asDouble(
         map[FirestoreFields.destinationLng],
       ),
-      lastUpdatedEpochMs:
-          map[FirestoreFields.updatedAt] is Timestamp
-          ? (map[FirestoreFields.updatedAt] as Timestamp)
-                .millisecondsSinceEpoch
+      lastUpdatedEpochMs: map[FirestoreFields.updatedAt] is Timestamp
+          ? (map[FirestoreFields.updatedAt] as Timestamp).millisecondsSinceEpoch
           : FirestoreServiceUtils.asInt(map['lastUpdatedEpochMs']),
     );
   }
-
 }

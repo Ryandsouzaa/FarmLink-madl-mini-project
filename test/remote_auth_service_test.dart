@@ -104,28 +104,31 @@ void main() {
       );
     });
 
-    test('requestOtp returns message and mode from endpoint response', () async {
-      final MockClient mockClient = MockClient((http.Request request) async {
-        expect(request.url.path, '/auth/otp/request');
-        return http.Response(
-          '{"message":"Email link sent","mode":"email_link"}',
-          200,
-          headers: <String, String>{'content-type': 'application/json'},
+    test(
+      'requestOtp returns message and mode from endpoint response',
+      () async {
+        final MockClient mockClient = MockClient((http.Request request) async {
+          expect(request.url.path, '/auth/otp/request');
+          return http.Response(
+            '{"message":"Email link sent","mode":"email_link"}',
+            200,
+            headers: <String, String>{'content-type': 'application/json'},
+          );
+        });
+
+        final RemoteAuthService service = RemoteAuthService(
+          baseUrl: 'https://api.example.com',
+          httpClient: mockClient,
         );
-      });
 
-      final RemoteAuthService service = RemoteAuthService(
-        baseUrl: 'https://api.example.com',
-        httpClient: mockClient,
-      );
+        final OtpRequestResult result = await service.requestOtp(
+          identifier: 'a@x.com',
+        );
 
-      final OtpRequestResult result = await service.requestOtp(
-        identifier: 'a@x.com',
-      );
-
-      expect(result.message, 'Email link sent');
-      expect(result.inputType, OtpInputType.emailLink);
-    });
+        expect(result.message, 'Email link sent');
+        expect(result.inputType, OtpInputType.emailLink);
+      },
+    );
 
     test('loginWithOtp posts verify payload and maps user response', () async {
       final MockClient mockClient = MockClient((http.Request request) async {

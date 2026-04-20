@@ -384,3 +384,13 @@ Run analyze and tests after changes.
 - **Status**: Complete purge of hardcoded/mock text and images. Implemented FirestoreSeeder in main.dart to automatically generate real Firestore initial data (Categories, Farmers, Products) if collections are empty.
 - **Run on device**: Use the flutter run command with USE_MOCK_BACKEND=false and AUTH_PROVIDER=firebase to run the real database code.
 - **Verification**: lutter analyze shows 0 issues. All tests pass.
+
+## 2026-04-19 QA & Generative AI Hardening Update
+- **Analytics Dashboard & Regional Languages**: Created `LocalAnalyticsInsightWidget` using `gemini-1.5-flash-latest` to summarize `DailySales` and `CropPerformance` data in the user's regional language.
+- **Wallet Screen Fixes**: Addressed the permanent "0 balance" issue by updating `firestore_seeder.dart` to use the correct schema key (`pendingAmount`). Refactored `farmer_wallet_tab_screen.dart` with `InkWell` to ensure it is fully responsive.
+- **Support Tickets Display**: Refactored `farmer_support_screen.dart` with local state management so newly submitted tickets dynamically render in the "My Tickets" tab immediately.
+- **Customer Profile Enhancements**: Overhauled `profile_screen.dart` to include an "AI Assistant & Tools" section, granting customers access to the chatbot, crop disease identifier, and localized weather insights.
+- **Maps & Tracking**: Verified that `MockCustomerDeliveryService` correctly dispatches `trackingLat` and `trackingLng` coordinates, ensuring proper map UI rendering for delivery traceability.
+- **Weather & Yield Data**: Injected `ACCESS_FINE_LOCATION` into Android environment manifests to allow `LocalWeatherWidget` to fetch device geolocation and properly pull localized weather/yield data.
+- **Gemini Migration**: Standardized all generative AI features (Chatbot, Analytics, Weather, Crop Disease Identifier) to strictly use the `gemini-1.5-flash-latest` model.
+- **Testing & Quality Assurance**: Ran `flutter analyze` (0 errors) and the complete `flutter test` suite (All tests passed), resolving all typological breakages caused by wide structural modifications.

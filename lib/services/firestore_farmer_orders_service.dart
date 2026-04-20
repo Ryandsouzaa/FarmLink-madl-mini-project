@@ -21,9 +21,9 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
 
   CollectionReference<Map<String, dynamic>> _messagesRef(String uid) {
     return _firestore
-      .collection(FirestoreSchema.farmerConversations)
+        .collection(FirestoreSchema.farmerConversations)
         .doc(uid)
-      .collection(FirestoreSubcollections.items);
+        .collection(FirestoreSubcollections.items);
   }
 
   @override
@@ -57,9 +57,13 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
             deliveryAddress: FirestoreServiceUtils.asString(
               data['deliveryAddress'],
             ),
-            paymentMethod: FirestoreServiceUtils.asString(data['paymentMethod']),
+            paymentMethod: FirestoreServiceUtils.asString(
+              data['paymentMethod'],
+            ),
             paymentRef: FirestoreServiceUtils.asString(data['paymentRef']),
-            subtotalAmount: FirestoreServiceUtils.asDouble(data['subtotalAmount']),
+            subtotalAmount: FirestoreServiceUtils.asDouble(
+              data['subtotalAmount'],
+            ),
             deliveryFee: FirestoreServiceUtils.asDouble(data['deliveryFee']),
             discount: FirestoreServiceUtils.asDouble(data['discount']),
             totalAmount: FirestoreServiceUtils.asDouble(data['totalAmount']),
@@ -131,20 +135,25 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
       FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
-    final String customerUid = FirestoreServiceUtils.asString(current['customerUid']) ?? '';
-    final String rawOrderCode = FirestoreServiceUtils.asString(current['orderCode']) ?? orderCode;
+    final String customerUid =
+        FirestoreServiceUtils.asString(current['customerUid']) ?? '';
+    final String rawOrderCode =
+        FirestoreServiceUtils.asString(current['orderCode']) ?? orderCode;
     // orderCode in current is like '#ORD_123...' and orderId is 'ord_123...'
-    final String parsedOrderId = rawOrderCode.startsWith('#') ? rawOrderCode.substring(1).toLowerCase() : rawOrderCode;
-    
+    final String parsedOrderId = rawOrderCode.startsWith('#')
+        ? rawOrderCode.substring(1).toLowerCase()
+        : rawOrderCode;
+
     if (customerUid.isNotEmpty) {
       final String mappedCustomerStatus = _mapToCustomerStatus(status).name;
-      final DocumentReference<Map<String, dynamic>> customerOrderRef = _firestore
-          .collection(FirestoreSchema.customerOrders)
-          .doc(customerUid)
-          .collection(FirestoreSubcollections.orders)
-          .doc(parsedOrderId);
+      final DocumentReference<Map<String, dynamic>> customerOrderRef =
+          _firestore
+              .collection(FirestoreSchema.customerOrders)
+              .doc(customerUid)
+              .collection(FirestoreSubcollections.orders)
+              .doc(parsedOrderId);
 
-      // we use merge: true so if multiple sub-orders exist, 
+      // we use merge: true so if multiple sub-orders exist,
       // the status of the latest updated farmer order dictates the customer order status.
       await customerOrderRef.set(<String, dynamic>{
         FirestoreFields.status: mappedCustomerStatus,
@@ -161,7 +170,9 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
       orderedOn: FirestoreServiceUtils.asString(current['orderedOn']) ?? '',
       status: status,
       deliveredOn: FirestoreServiceUtils.asString(current['deliveredOn']),
-      deliveryAddress: FirestoreServiceUtils.asString(current['deliveryAddress']),
+      deliveryAddress: FirestoreServiceUtils.asString(
+        current['deliveryAddress'],
+      ),
       paymentMethod: FirestoreServiceUtils.asString(current['paymentMethod']),
       paymentRef: FirestoreServiceUtils.asString(current['paymentRef']),
       subtotalAmount: FirestoreServiceUtils.asDouble(current['subtotalAmount']),
@@ -184,7 +195,8 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
               : <String, dynamic>{};
           return FarmerOrderItemData(
             name: FirestoreServiceUtils.asString(map['name']) ?? '',
-            quantityText: FirestoreServiceUtils.asString(map['quantityText']) ?? '',
+            quantityText:
+                FirestoreServiceUtils.asString(map['quantityText']) ?? '',
             amountText: FirestoreServiceUtils.asString(map['amountText']) ?? '',
             imageUrl: FirestoreServiceUtils.asString(map['imageUrl']) ?? '',
           );

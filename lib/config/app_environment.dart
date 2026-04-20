@@ -11,7 +11,9 @@ class AppEnvironment {
       final List<String> lines = rawEnv.split('\n');
       for (final String line in lines) {
         final String trimmed = line.trim();
-        if (trimmed.isEmpty || trimmed.startsWith('#') || !trimmed.contains('=')) {
+        if (trimmed.isEmpty ||
+            trimmed.startsWith('#') ||
+            !trimmed.contains('=')) {
           continue;
         }
         final int separatorIndex = trimmed.indexOf('=');
@@ -62,7 +64,10 @@ class AppEnvironment {
   );
 
   static String get geminiApiKey {
-    const String defineValue = String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
+    const String defineValue = String.fromEnvironment(
+      'GEMINI_API_KEY',
+      defaultValue: '',
+    );
     if (defineValue.isNotEmpty) {
       return defineValue;
     }

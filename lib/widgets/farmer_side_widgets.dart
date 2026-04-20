@@ -58,11 +58,7 @@ class FarmerAppHeader extends StatelessWidget {
               (Route<dynamic> route) => false,
             );
           },
-          icon: const Icon(
-            Icons.logout,
-            color: AppColors.textDark,
-            size: 20,
-          ),
+          icon: const Icon(Icons.logout, color: AppColors.textDark, size: 20),
           splashRadius: 18,
         ),
         GestureDetector(
@@ -77,11 +73,7 @@ class FarmerAppHeader extends StatelessWidget {
               ),
               color: AppColors.primary.withValues(alpha: 0.12),
             ),
-            child: const Icon(
-              Icons.person,
-              size: 16,
-              color: AppColors.primary,
-            ),
+            child: const Icon(Icons.person, size: 16, color: AppColors.primary),
           ),
         ),
       ],

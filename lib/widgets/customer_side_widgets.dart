@@ -57,11 +57,7 @@ class CustomerAppHeader extends StatelessWidget {
               (Route<dynamic> route) => false,
             );
           },
-          icon: const Icon(
-            Icons.logout,
-            size: 18,
-            color: AppColors.textDark,
-          ),
+          icon: const Icon(Icons.logout, size: 18, color: AppColors.textDark),
           constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
           padding: EdgeInsets.zero,
           splashRadius: 18,

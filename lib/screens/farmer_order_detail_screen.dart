@@ -5,10 +5,7 @@ import '../utils/invoice_generator.dart';
 import 'farmer_support_screen.dart';
 
 class FarmerOrderDetailScreen extends StatelessWidget {
-  const FarmerOrderDetailScreen({
-    super.key,
-    required this.detail,
-  });
+  const FarmerOrderDetailScreen({super.key, required this.detail});
 
   final FarmerOrderDetailData detail;
 
@@ -35,7 +32,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
         actions: <Widget>[
           IconButton(
             onPressed: () {
-               InvoiceGenerator.generateAndPrintInvoice(detail);
+              InvoiceGenerator.generateAndPrintInvoice(detail);
             },
             icon: const Icon(Icons.download, color: Color(0xFF2563EB)),
           ),
@@ -63,11 +60,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                     children: <Widget>[
                       Row(
                         children: const <Widget>[
-                          Icon(
-                            Icons.circle,
-                            size: 8,
-                            color: AppColors.primary,
-                          ),
+                          Icon(Icons.circle, size: 8, color: AppColors.primary),
                           SizedBox(width: 6),
                           Text(
                             'Delivered',
@@ -163,7 +156,10 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const Divider(height: 18, color: AppColors.inputBorder),
+                          const Divider(
+                            height: 18,
+                            color: AppColors.inputBorder,
+                          ),
                         ],
                       );
                     }).toList(),
@@ -173,7 +169,11 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                   title: 'Payment Details',
                   child: Row(
                     children: <Widget>[
-                      const Icon(Icons.credit_card, size: 16, color: AppColors.textGrey),
+                      const Icon(
+                        Icons.credit_card,
+                        size: 16,
+                        color: AppColors.textGrey,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Column(
@@ -204,9 +204,15 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                   child: Column(
                     children: <Widget>[
-                      _AmountLine(label: 'Subtotal', value: detail.subtotalText),
+                      _AmountLine(
+                        label: 'Subtotal',
+                        value: detail.subtotalText,
+                      ),
                       const SizedBox(height: 6),
-                      _AmountLine(label: 'Delivery Fee', value: detail.deliveryFeeText),
+                      _AmountLine(
+                        label: 'Delivery Fee',
+                        value: detail.deliveryFeeText,
+                      ),
                       const SizedBox(height: 6),
                       _AmountLine(
                         label: 'Discount',
@@ -229,7 +235,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                     height: 46,
                     child: ElevatedButton(
                       onPressed: () {
-                         InvoiceGenerator.generateAndPrintInvoice(detail);
+                        InvoiceGenerator.generateAndPrintInvoice(detail);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -249,7 +255,10 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                     height: 42,
                     child: OutlinedButton(
                       onPressed: () {
-                        Navigator.pushNamed(context, FarmerSupportScreen.routeName);
+                        Navigator.pushNamed(
+                          context,
+                          FarmerSupportScreen.routeName,
+                        );
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textGrey,

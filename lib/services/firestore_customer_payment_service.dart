@@ -71,7 +71,9 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
 
     final WriteBatch batch = _firestore.batch();
 
-    final DocumentReference paymentRef = _firestore.collection(FirestoreSchema.customerPayments).doc();
+    final DocumentReference paymentRef = _firestore
+        .collection(FirestoreSchema.customerPayments)
+        .doc();
     batch.set(paymentRef, <String, dynamic>{
       FirestoreFields.uid: uid,
       'method': method.name,
@@ -90,75 +92,75 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
         .doc(uid)
         .collection(FirestoreSubcollections.orders)
         .doc(orderId);
-        
+
     batch.set(customerOrderRef, <String, dynamic>{
-          FirestoreFields.orderId: orderId,
-          FirestoreFields.orderCode: '#${orderId.toUpperCase()}',
-          'dateLabel': FirestoreServiceUtils.dateLabelFrom(now),
-          FirestoreFields.status: CustomerOrderStatus.pending.name,
-          'isRecent': true,
-          'itemName': checkoutData.lines.isNotEmpty
-              ? checkoutData.lines.first.itemName
-              : null,
-          'quantityText': checkoutData.lines.isNotEmpty
-              ? '${checkoutData.lines.first.quantity} ${checkoutData.lines.first.unitLabel}'
-              : null,
-          'location': resolvedLocation,
-          'deliveryAddress': resolvedLocation,
-          'deliveredOn': '',
-          'paymentMethod': method.name,
-          'paymentRef': 'pay_${now.millisecondsSinceEpoch}',
-          'deliveryFee': checkoutData.deliveryFee,
-          'discount': 0,
-          'subtotalAmount': checkoutData.subtotal,
-          'totalAmount': checkoutData.total,
-          'items': checkoutData.lines
-              .map(
-                (CustomerCheckoutLine line) => <String, dynamic>{
-                  'name': line.itemName,
-                  'quantityText': '${line.quantity} ${line.unitLabel}',
-                  'amountText':
-                      'RS ${(line.quantity * line.unitPrice).toStringAsFixed(2)}',
-                  'imageUrl': '',
-                },
-              )
-              .toList(growable: false),
-          'itemsText': checkoutData.lines.length > 1
-              ? '${checkoutData.lines.length} Items'
-              : null,
-          FirestoreFields.createdAt: FieldValue.serverTimestamp(),
-          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
-        });
+      FirestoreFields.orderId: orderId,
+      FirestoreFields.orderCode: '#${orderId.toUpperCase()}',
+      'dateLabel': FirestoreServiceUtils.dateLabelFrom(now),
+      FirestoreFields.status: CustomerOrderStatus.pending.name,
+      'isRecent': true,
+      'itemName': checkoutData.lines.isNotEmpty
+          ? checkoutData.lines.first.itemName
+          : null,
+      'quantityText': checkoutData.lines.isNotEmpty
+          ? '${checkoutData.lines.first.quantity} ${checkoutData.lines.first.unitLabel}'
+          : null,
+      'location': resolvedLocation,
+      'deliveryAddress': resolvedLocation,
+      'deliveredOn': '',
+      'paymentMethod': method.name,
+      'paymentRef': 'pay_${now.millisecondsSinceEpoch}',
+      'deliveryFee': checkoutData.deliveryFee,
+      'discount': 0,
+      'subtotalAmount': checkoutData.subtotal,
+      'totalAmount': checkoutData.total,
+      'items': checkoutData.lines
+          .map(
+            (CustomerCheckoutLine line) => <String, dynamic>{
+              'name': line.itemName,
+              'quantityText': '${line.quantity} ${line.unitLabel}',
+              'amountText':
+                  'RS ${(line.quantity * line.unitPrice).toStringAsFixed(2)}',
+              'imageUrl': '',
+            },
+          )
+          .toList(growable: false),
+      'itemsText': checkoutData.lines.length > 1
+          ? '${checkoutData.lines.length} Items'
+          : null,
+      FirestoreFields.createdAt: FieldValue.serverTimestamp(),
+      FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+    });
 
     final DocumentReference deliveryRef = _firestore
         .collection(FirestoreSchema.customerDelivery)
         .doc(uid);
-        
+
     batch.set(deliveryRef, <String, dynamic>{
-          FirestoreFields.orderCode: '#${orderId.toUpperCase()}',
-          'statusLabel': 'Payment Confirmed',
-          'estimatedDeliveryLabel': 'Awaiting assignment',
-          FirestoreFields.selectedOption: 'deliveryService',
-          'destinationAddress': resolvedLocation,
-          FirestoreFields.timeline: <Map<String, dynamic>>[
-            <String, dynamic>{
-              'title': 'Payment confirmed',
-              'subtitle': FirestoreServiceUtils.dateLabelFrom(now),
-              'state': DeliveryEventState.done.name,
-            },
-            <String, dynamic>{
-              'title': 'Preparing shipment',
-              'subtitle': '',
-              'state': DeliveryEventState.active.name,
-            },
-            <String, dynamic>{
-              'title': 'Out for delivery',
-              'subtitle': '',
-              'state': DeliveryEventState.pending.name,
-            },
-          ],
-          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+      FirestoreFields.orderCode: '#${orderId.toUpperCase()}',
+      'statusLabel': 'Payment Confirmed',
+      'estimatedDeliveryLabel': 'Awaiting assignment',
+      FirestoreFields.selectedOption: 'deliveryService',
+      'destinationAddress': resolvedLocation,
+      FirestoreFields.timeline: <Map<String, dynamic>>[
+        <String, dynamic>{
+          'title': 'Payment confirmed',
+          'subtitle': FirestoreServiceUtils.dateLabelFrom(now),
+          'state': DeliveryEventState.done.name,
+        },
+        <String, dynamic>{
+          'title': 'Preparing shipment',
+          'subtitle': '',
+          'state': DeliveryEventState.active.name,
+        },
+        <String, dynamic>{
+          'title': 'Out for delivery',
+          'subtitle': '',
+          'state': DeliveryEventState.pending.name,
+        },
+      ],
+      FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
 
     // Fan-out orders and wallet updates to each farmer involved in the checkout
     final Map<String, List<CustomerCheckoutLine>> linesBySeller = {};
@@ -168,7 +170,8 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
       }
     }
 
-    for (final MapEntry<String, List<CustomerCheckoutLine>> entry in linesBySeller.entries) {
+    for (final MapEntry<String, List<CustomerCheckoutLine>> entry
+        in linesBySeller.entries) {
       final String sellerUid = entry.key;
       final List<CustomerCheckoutLine> sellerLines = entry.value;
 
@@ -193,11 +196,14 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
         'totalPrice': sellerTotal,
         'orderedOn': FirestoreServiceUtils.dateLabelFrom(now),
         'status': 'pending',
-        'paymentStatus': method == PaymentMethodType.cashOnDelivery ? 'pending' : 'paid',
+        'paymentStatus': method == PaymentMethodType.cashOnDelivery
+            ? 'pending'
+            : 'paid',
         'deliveryAddress': resolvedLocation,
         'paymentMethod': method.name,
         'subtotalAmount': sellerTotal,
-        'deliveryFee': checkoutData.deliveryFee, // or 0? They don't collect delivery fee maybe?
+        'deliveryFee': checkoutData
+            .deliveryFee, // or 0? They don't collect delivery fee maybe?
         'discount': 0,
         'totalAmount': sellerTotal + checkoutData.deliveryFee,
         'items': sellerLines
@@ -216,7 +222,7 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
       final DocumentReference farmerWalletRef = _firestore
           .collection(FirestoreSchema.farmerWallet)
           .doc(sellerUid);
-          
+
       batch.set(farmerWalletRef, {
         'pendingClearance': FieldValue.increment(sellerTotal),
         FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
@@ -240,7 +246,8 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
     }
 
     final WriteBatch batch = _firestore.batch();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in itemSnapshot.docs) {
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in itemSnapshot.docs) {
       batch.delete(doc.reference);
     }
     await batch.commit();

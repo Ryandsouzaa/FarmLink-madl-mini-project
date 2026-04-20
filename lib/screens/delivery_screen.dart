@@ -153,24 +153,43 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Please pickup your order from the farm location.', style: TextStyle(fontSize: 14)),
+                          const Text(
+                            'Please pickup your order from the farm location.',
+                            style: TextStyle(fontSize: 14),
+                          ),
                           const SizedBox(height: 8),
                           if (tracking.destinationAddress != null)
                             Row(
                               children: [
-                                const Icon(Icons.location_on, color: AppColors.primary),
+                                const Icon(
+                                  Icons.location_on,
+                                  color: AppColors.primary,
+                                ),
                                 const SizedBox(width: 8),
-                                Expanded(child: Text(tracking.destinationAddress!, style: const TextStyle(fontWeight: FontWeight.w600))),
+                                Expanded(
+                                  child: Text(
+                                    tracking.destinationAddress!,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 16),
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Opening maps for navigation...')));
-                              }, 
-                              icon: const Icon(Icons.navigation), 
-                              label: const Text('Navigate to Farm'),
-                            )
+                          const SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Opening maps for navigation...',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.navigation),
+                            label: const Text('Navigate to Farm'),
+                          ),
                         ],
                       ),
                     ),

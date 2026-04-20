@@ -18,7 +18,7 @@ class InvoiceGenerator {
     String itemName = '';
     String quantityText = '';
     double totalAmount = 0.0;
-    
+
     // Support either FarmerOrder or FarmerOrderDetailData
     if (order is FarmerOrder) {
       orderCode = order.orderCode;
@@ -43,7 +43,9 @@ class InvoiceGenerator {
         quantityText = '0 kg';
       }
       // totalText might look like "RS 300.00", we parse if possible
-      totalAmount = double.tryParse(order.totalText.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0.0;
+      totalAmount =
+          double.tryParse(order.totalText.replaceAll(RegExp(r'[^0-9.]'), '')) ??
+          0.0;
     }
 
     pdf.addPage(
@@ -55,7 +57,13 @@ class InvoiceGenerator {
             children: <pw.Widget>[
               pw.Header(
                 level: 0,
-                child: pw.Text('FarmLink Marketplace Invoice', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold)),
+                child: pw.Text(
+                  'FarmLink Marketplace Invoice',
+                  style: pw.TextStyle(
+                    fontSize: 24,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
               ),
               pw.SizedBox(height: 10),
               pw.Row(
@@ -82,9 +90,15 @@ class InvoiceGenerator {
               pw.SizedBox(height: 20),
               pw.Divider(),
               pw.SizedBox(height: 10),
-              pw.Text('Order Items', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+              pw.Text(
+                'Order Items',
+                style: pw.TextStyle(
+                  fontSize: 18,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
               pw.SizedBox(height: 10),
-              
+
               pw.TableHelper.fromTextArray(
                 context: context,
                 border: null,
@@ -93,19 +107,20 @@ class InvoiceGenerator {
                 cellAlignment: pw.Alignment.centerLeft,
                 data: <List<String>>[
                   <String>['Item/Buyer', 'Quantity', 'Amount'],
-                  <String>[itemName, quantityText, 'RS ${totalAmount.toStringAsFixed(2)}'],
+                  <String>[
+                    itemName,
+                    quantityText,
+                    'RS ${totalAmount.toStringAsFixed(2)}',
+                  ],
                 ],
               ),
-              
+
               pw.Divider(),
               pw.SizedBox(height: 10),
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.end,
                 children: <pw.Widget>[
-                  pw.Expanded(
-                    flex: 2,
-                    child: pw.SizedBox(),
-                  ),
+                  pw.Expanded(flex: 2, child: pw.SizedBox()),
                   pw.Expanded(
                     flex: 1,
                     child: pw.Column(
@@ -122,8 +137,18 @@ class InvoiceGenerator {
                         pw.Row(
                           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                           children: <pw.Widget>[
-                            pw.Text('Total:', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-                            pw.Text('RS ${totalAmount.toStringAsFixed(2)}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
+                            pw.Text(
+                              'Total:',
+                              style: pw.TextStyle(
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              'RS ${totalAmount.toStringAsFixed(2)}',
+                              style: pw.TextStyle(
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -131,10 +156,16 @@ class InvoiceGenerator {
                   ),
                 ],
               ),
-              
+
               pw.Spacer(),
               pw.Center(
-                child: pw.Text('Thank you for using FarmLink!', style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey)),
+                child: pw.Text(
+                  'Thank you for using FarmLink!',
+                  style: const pw.TextStyle(
+                    fontSize: 12,
+                    color: PdfColors.grey,
+                  ),
+                ),
               ),
             ],
           );

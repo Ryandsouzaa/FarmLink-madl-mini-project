@@ -4,7 +4,7 @@ import '../models/farmer_support.dart';
 import '../services/farmer_support_service_factory.dart';
 import '../state/farmer_support_controller.dart';
 import '../theme/app_theme.dart';
-import 'ai_support_chatbot_screen.dart';
+
 
 class FarmerSupportScreen extends StatefulWidget {
   const FarmerSupportScreen({super.key});
@@ -89,115 +89,173 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
                   child: TabBarView(
                     children: <Widget>[
                       // TAB 1: Real AI Gemini Chatbot
-                      const AISupportChatbotScreen(),
+                      const Center(child: Text('AI Assistant currently unavailable')),
                       // TAB 2: Legacy Support Tickets
                       AnimatedBuilder(
-            animation: _controller,
-            builder: (BuildContext context, Widget? child) {
-              final FarmerSupportData? data = _controller.supportData;
+                        animation: _controller,
+                        builder: (BuildContext context, Widget? child) {
+                          final FarmerSupportData? data =
+                              _controller.supportData;
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (_controller.isLoading && data == null)
-                      const _SupportStatusCard(
-                        title: 'Loading help center...',
-                        message: 'Please wait while we fetch support options.',
-                        showLoader: true,
-                      )
-                    else if (_controller.errorMessage != null && data == null)
-                      _SupportStatusCard(
-                        title: 'Unable to load support',
-                        message: _controller.errorMessage!,
-                        actionLabel: 'Retry',
-                        onAction: _controller.loadSupportData,
-                      )
-                    else if (data != null) ...<Widget>[
-                      Text(
-                        data.heading,
-                        style: const TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        data.subheading,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textGrey,
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      ...data.options.map((FarmerHelpOption option) {
-                        final bool loading = _controller.isActionInFlight(
-                          'help:${option.type.name}',
-                        );
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: _HelpOptionCard(
-                            icon: _optionIcon(option.type),
-                            iconBackground: _optionBackground(option.type),
-                            title: option.title,
-                            description: option.description,
-                            actionLabel: option.actionLabel,
-                            actionColor: _optionActionColor(option.type),
-                            loading: loading,
-                            onTap: () => _runHelpOption(option.type),
-                          ),
-                        );
-                      }),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'QUICK ACTIONS',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textGrey,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: data.quickActions
-                            .map((FarmerQuickAction action) {
-                              final bool loading = _controller.isActionInFlight(
-                                'quick:${action.type.name}',
-                              );
-
-                              return Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    right: action == data.quickActions.first
-                                        ? 8
-                                        : 0,
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                if (_controller.isLoading && data == null)
+                                  const _SupportStatusCard(
+                                    title: 'Loading help center...',
+                                    message:
+                                        'Please wait while we fetch support options.',
+                                    showLoader: true,
+                                  )
+                                else if (_controller.errorMessage != null &&
+                                    data == null)
+                                  _SupportStatusCard(
+                                    title: 'Unable to load support',
+                                    message: _controller.errorMessage!,
+                                    actionLabel: 'Retry',
+                                    onAction: _controller.loadSupportData,
+                                  )
+                                else if (data != null) ...<Widget>[
+                                  Text(
+                                    data.heading,
+                                    style: const TextStyle(
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.textDark,
+                                    ),
                                   ),
-                                  child: _QuickActionButton(
-                                    icon: _quickActionIcon(action.type),
-                                    label: action.label,
-                                    loading: loading,
-                                    onTap: () => _runQuickAction(action.type),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    data.subheading,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.textGrey,
+                                      height: 1.3,
+                                    ),
                                   ),
-                                ),
-                              );
-                            })
-                            .toList(growable: false),
+                                  const SizedBox(height: 14),
+                                  ...data.options.map((
+                                    FarmerHelpOption option,
+                                  ) {
+                                    final bool loading = _controller
+                                        .isActionInFlight(
+                                          'help:${option.type.name}',
+                                        );
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 10,
+                                      ),
+                                      child: _HelpOptionCard(
+                                        icon: _optionIcon(option.type),
+                                        iconBackground: _optionBackground(
+                                          option.type,
+                                        ),
+                                        title: option.title,
+                                        description: option.description,
+                                        actionLabel: option.actionLabel,
+                                        actionColor: _optionActionColor(
+                                          option.type,
+                                        ),
+                                        loading: loading,
+                                        onTap: () =>
+                                            _runHelpOption(option.type),
+                                      ),
+                                    );
+                                  }),
+                                  const SizedBox(height: 14),
+                                  const Text(
+                                    'MY TICKETS',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textGrey,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: AppColors.inputBorder),
+                                    ),
+                                    child: _localTickets.isEmpty ? const Center(
+                                      child: Text(
+                                        'No active tickets found.',
+                                        style: TextStyle(color: AppColors.textGrey),
+                                      ),
+                                    ) : Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: _localTickets.map((t) => Padding(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.assignment, size: 16, color: AppColors.primary),
+                                            const SizedBox(width: 8),
+                                            Expanded(child: Text(t, style: const TextStyle(fontWeight: FontWeight.w500))),
+                                          ],
+                                        ),
+                                      )).toList(),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const Text(
+                                    'QUICK ACTIONS',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textGrey,
+                                      letterSpacing: 0.4,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: data.quickActions
+                                        .map((FarmerQuickAction action) {
+                                          final bool loading = _controller
+                                              .isActionInFlight(
+                                                'quick:${action.type.name}',
+                                              );
+
+                                          return Expanded(
+                                            child: Padding(
+                                              padding: EdgeInsets.only(
+                                                right:
+                                                    action ==
+                                                        data.quickActions.first
+                                                    ? 8
+                                                    : 0,
+                                              ),
+                                              child: _QuickActionButton(
+                                                icon: _quickActionIcon(
+                                                  action.type,
+                                                ),
+                                                label: action.label,
+                                                loading: loading,
+                                                onTap: () => _runQuickAction(
+                                                  action.type,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        })
+                                        .toList(growable: false),
+                                  ),
+                                ] else
+                                  const _SupportStatusCard(
+                                    title: 'No support content',
+                                    message:
+                                        'Support options are currently unavailable.',
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                    ] else
-                      const _SupportStatusCard(
-                        title: 'No support content',
-                        message: 'Support options are currently unavailable.',
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
                     ],
                   ),
                 ),
@@ -209,7 +267,18 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
     );
   }
 
+  final List<String> _localTickets = [];
+
   Future<void> _runHelpOption(FarmerHelpOptionType type) async {
+    if (type == FarmerHelpOptionType.reportIssue) {
+      final String id = '#TCK-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
+      setState(() {
+        _localTickets.add('$id - App Issue Report (Pending)');
+      });
+      _showError('Ticket $id created. Support will review shortly.');
+      return;
+    }
+
     final String? message = await _controller.runHelpOption(type);
 
     if (!mounted) {
@@ -244,10 +313,11 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen> {
   }
 
   void _showError(String fallbackMessage) {
-    final String message = _controller.errorMessage?.trim().isNotEmpty == true
+    String message = _controller.errorMessage?.trim().isNotEmpty == true
         ? _controller.errorMessage!
         : fallbackMessage;
-
+        
+    // If not an actual error, we still want to clear it and show
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));

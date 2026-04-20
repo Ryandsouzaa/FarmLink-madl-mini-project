@@ -42,8 +42,7 @@ class FirestoreFarmerSupportService implements FarmerSupportService {
                 description:
                     FirestoreServiceUtils.asString(map['description']) ?? '',
                 actionLabel:
-                    FirestoreServiceUtils.asString(map['actionLabel']) ??
-                    '',
+                    FirestoreServiceUtils.asString(map['actionLabel']) ?? '',
               );
             })
             .toList(growable: false);

@@ -72,7 +72,8 @@ class DeliveryTrackingMap extends StatelessWidget {
             initialCenter: current,
             initialZoom: 13,
             interactionOptions: const InteractionOptions(
-              flags: InteractiveFlag.drag |
+              flags:
+                  InteractiveFlag.drag |
                   InteractiveFlag.pinchZoom |
                   InteractiveFlag.doubleTapZoom,
             ),
@@ -95,7 +96,9 @@ class DeliveryTrackingMap extends StatelessWidget {
                   border: Border.all(color: AppColors.inputBorder),
                 ),
                 child: Text(
-                  tracking.statusLabel.isEmpty ? 'Tracking' : tracking.statusLabel,
+                  tracking.statusLabel.isEmpty
+                      ? 'Tracking'
+                      : tracking.statusLabel,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -112,10 +115,7 @@ class DeliveryTrackingMap extends StatelessWidget {
 }
 
 class _MapUnavailableCard extends StatelessWidget {
-  const _MapUnavailableCard({
-    required this.address,
-    required this.estimated,
-  });
+  const _MapUnavailableCard({required this.address, required this.estimated});
 
   final String? address;
   final String estimated;

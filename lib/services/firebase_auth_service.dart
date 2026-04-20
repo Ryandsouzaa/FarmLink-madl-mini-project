@@ -527,7 +527,7 @@ class FirebaseAuthService implements AuthService {
     }
 
     await _firestore
-      .collection(FirestoreSchema.users)
+        .collection(FirestoreSchema.users)
         .doc(user.id)
         .set(data, SetOptions(merge: true));
   }

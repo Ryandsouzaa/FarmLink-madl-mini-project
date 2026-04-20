@@ -390,7 +390,8 @@ class _FarmerOrdersTabScreenState extends State<FarmerOrdersTabScreen> {
     final double subtotal = order.subtotalAmount ?? order.totalPrice;
     final double deliveryFee = order.deliveryFee ?? 0;
     final double discount = order.discount ?? 0;
-    final double total = order.totalAmount ?? (subtotal + deliveryFee - discount);
+    final double total =
+        order.totalAmount ?? (subtotal + deliveryFee - discount);
 
     return FarmerOrderDetailData(
       orderCode: order.orderCode,

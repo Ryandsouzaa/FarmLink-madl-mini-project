@@ -29,8 +29,8 @@ class FarmerWalletController extends ChangeNotifier {
 
     try {
       final FarmerWalletSummary summary = await _walletService.fetchSummary();
-      final List<FarmerWalletTransaction> transactions =
-          await _walletService.fetchTransactions();
+      final List<FarmerWalletTransaction> transactions = await _walletService
+          .fetchTransactions();
       _summary = summary;
       _transactions = transactions;
     } catch (error) {
@@ -49,8 +49,8 @@ class FarmerWalletController extends ChangeNotifier {
     try {
       await _walletService.requestWithdrawal();
       final FarmerWalletSummary summary = await _walletService.fetchSummary();
-      final List<FarmerWalletTransaction> transactions =
-          await _walletService.fetchTransactions();
+      final List<FarmerWalletTransaction> transactions = await _walletService
+          .fetchTransactions();
       _summary = summary;
       _transactions = transactions;
       return true;

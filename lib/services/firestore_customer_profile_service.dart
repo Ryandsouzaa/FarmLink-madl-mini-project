@@ -15,11 +15,11 @@ class FirestoreCustomerProfileService implements CustomerProfileService {
   Future<CustomerProfileData> fetchProfile() async {
     final String uid = FirestoreServiceUtils.currentUid;
     final DocumentSnapshot<Map<String, dynamic>> userDoc = await _firestore
-      .collection(FirestoreSchema.users)
+        .collection(FirestoreSchema.users)
         .doc(uid)
         .get();
     final DocumentSnapshot<Map<String, dynamic>> profileDoc = await _firestore
-      .collection(FirestoreSchema.customerProfiles)
+        .collection(FirestoreSchema.customerProfiles)
         .doc(uid)
         .get();
 
@@ -40,9 +40,15 @@ class FirestoreCustomerProfileService implements CustomerProfileService {
           FirestoreServiceUtils.asString(userData['fullName']) ??
           FirestoreServiceUtils.asString(profileData['fullName']) ??
           '',
-      badgeText:
-          FirestoreServiceUtils.asString(profileData['badgeText']) ??
-          '',
+      badgeText: FirestoreServiceUtils.asString(profileData['badgeText']) ?? '',
+      badges:
+          (profileData['badges'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList(growable: false) ??
+          const <String>[
+            'Eco-Warrior',
+            'Local Supporter',
+          ], // Default badges injected
       phone:
           FirestoreServiceUtils.asString(userData['phone']) ??
           FirestoreServiceUtils.asString(profileData['phone']) ??
@@ -55,10 +61,26 @@ class FirestoreCustomerProfileService implements CustomerProfileService {
           FirestoreServiceUtils.asString(userData['location']) ??
           FirestoreServiceUtils.asString(profileData['location']) ??
           '',
-        avatarUrl: FirestoreServiceUtils.asString(profileData['avatarUrl']) ?? '',
+      avatarUrl: FirestoreServiceUtils.asString(profileData['avatarUrl']) ?? '',
       recentOrders: recentOrders,
       favoriteShops: favoriteShops,
       reviews: reviews,
+    );
+  }
+
+  @override
+  Future<void> updateProfile(CustomerProfileData profile) async {
+    final String uid = FirestoreServiceUtils.currentUid;
+    await _firestore.collection(FirestoreSchema.customerProfiles).doc(uid).set(
+      <String, dynamic>{
+        'fullName': profile.fullName,
+        'phone': profile.phone,
+        'email': profile.email,
+        'location': profile.location,
+        'avatarUrl': profile.avatarUrl,
+        'badgeText': profile.badgeText,
+      },
+      SetOptions(merge: true),
     );
   }
 

@@ -8,7 +8,7 @@ import '../services/farmer_wallet_service_factory.dart';
 import '../services/inventory_service_factory.dart';
 import '../state/farmer_dashboard_controller.dart';
 import '../widgets/farmer_side_widgets.dart';
-import 'crop_disease_identifier_screen.dart' as crop_id;
+import '../widgets/local_weather_widget.dart';
 
 class FarmerDashboardTabScreen extends StatefulWidget {
   const FarmerDashboardTabScreen({
@@ -80,6 +80,8 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                     onAction: _controller.loadDashboard,
                   ),
                 ],
+                const SizedBox(height: 10),
+                const LocalWeatherWidget(),
                 const SizedBox(height: 10),
                 Container(
                   width: double.infinity,
@@ -166,11 +168,8 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                         icon: Icons.document_scanner,
                         backgroundColor: const Color(0xFF8B5CF6),
                         onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const crop_id.CropDiseaseIdentifierScreen(),
-                            ),
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('AI disease identifier currently disabled.')),
                           );
                         },
                       ),
@@ -192,7 +191,8 @@ class _FarmerDashboardTabScreenState extends State<FarmerDashboardTabScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Container(), // Empty placeholder to keep the aspect ratio identical if wanted
+                      child:
+                          Container(), // Empty placeholder to keep the aspect ratio identical if wanted
                     ),
                   ],
                 ),

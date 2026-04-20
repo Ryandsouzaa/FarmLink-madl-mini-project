@@ -36,11 +36,11 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
         pendingAmount: 0,
       );
       try {
-      await docRef.set(<String, dynamic>{
-        'totalEarnings': initial.totalEarnings,
-        'pendingAmount': initial.pendingAmount,
-        FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+        await docRef.set(<String, dynamic>{
+          'totalEarnings': initial.totalEarnings,
+          'pendingAmount': initial.pendingAmount,
+          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
       } catch (_) {}
       return initial;
     }

@@ -136,7 +136,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                                               CrossAxisAlignment.start,
                                           children: <Widget>[
                                             Text(
-                                              checkout.customerName.trim().isEmpty
+                                              checkout.customerName
+                                                      .trim()
+                                                      .isEmpty
                                                   ? 'Customer'
                                                   : checkout.customerName,
                                               style: const TextStyle(
@@ -451,10 +453,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Payment initiated successfully')),
       );
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        '/home',
-        (Route<dynamic> route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil('/home', (Route<dynamic> route) => false);
       return;
     }
 
@@ -486,12 +487,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
 class _PaymentSimulationDialog extends StatefulWidget {
   const _PaymentSimulationDialog({required this.method, required this.amount});
-  
+
   final PaymentMethodType method;
   final double amount;
 
   @override
-  State<_PaymentSimulationDialog> createState() => _PaymentSimulationDialogState();
+  State<_PaymentSimulationDialog> createState() =>
+      _PaymentSimulationDialogState();
 }
 
 class _PaymentSimulationDialogState extends State<_PaymentSimulationDialog> {
@@ -515,7 +517,11 @@ class _PaymentSimulationDialogState extends State<_PaymentSimulationDialog> {
           children: [
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
-            Text(widget.method == PaymentMethodType.cashOnDelivery ? 'Verifying...' : 'Processing Payment...'),
+            Text(
+              widget.method == PaymentMethodType.cashOnDelivery
+                  ? 'Verifying...'
+                  : 'Processing Payment...',
+            ),
           ],
         ),
       );
@@ -524,10 +530,18 @@ class _PaymentSimulationDialogState extends State<_PaymentSimulationDialog> {
     if (widget.method == PaymentMethodType.cashOnDelivery) {
       return AlertDialog(
         title: const Text('Confirm Order'),
-        content: Text('You will pay RS ${widget.amount.toStringAsFixed(2)} when the order arrives.'),
+        content: Text(
+          'You will pay RS ${widget.amount.toStringAsFixed(2)} when the order arrives.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: _onConfirm, child: const Text('Confirm COD')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: _onConfirm,
+            child: const Text('Confirm COD'),
+          ),
         ],
       );
     }
@@ -539,23 +553,31 @@ class _PaymentSimulationDialogState extends State<_PaymentSimulationDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Enter your 4-digit ${widget.method == PaymentMethodType.mobileWallet ? 'Wallet' : 'Bank'} PIN to authenticate this payment.'),
+          Text(
+            'Enter your 4-digit ${widget.method == PaymentMethodType.mobileWallet ? 'Wallet' : 'Bank'} PIN to authenticate this payment.',
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _pinController,
             keyboardType: TextInputType.number,
             obscureText: true,
             maxLength: 4,
-            decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '****'),
-          )
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              hintText: '****',
+            ),
+          ),
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
         ElevatedButton(
           onPressed: () {
             if (_pinController.text.length == 4) _onConfirm();
-          }, 
+          },
           child: const Text('Pay Now'),
         ),
       ],

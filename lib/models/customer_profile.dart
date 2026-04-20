@@ -19,10 +19,7 @@ class CustomerProfileOrder {
 }
 
 class CustomerFavoriteShop {
-  const CustomerFavoriteShop({
-    required this.name,
-    required this.category,
-  });
+  const CustomerFavoriteShop({required this.name, required this.category});
 
   final String name;
   final String category;
@@ -46,6 +43,7 @@ class CustomerProfileData {
   const CustomerProfileData({
     required this.fullName,
     required this.badgeText,
+    required this.badges,
     required this.phone,
     required this.email,
     required this.location,
@@ -57,6 +55,7 @@ class CustomerProfileData {
 
   final String fullName;
   final String badgeText;
+  final List<String> badges;
   final String phone;
   final String email;
   final String location;

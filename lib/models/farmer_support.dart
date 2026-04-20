@@ -17,10 +17,7 @@ class FarmerHelpOption {
 }
 
 class FarmerQuickAction {
-  const FarmerQuickAction({
-    required this.type,
-    required this.label,
-  });
+  const FarmerQuickAction({required this.type, required this.label});
 
   final FarmerQuickActionType type;
   final String label;

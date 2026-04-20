@@ -14,7 +14,8 @@ class FarmerInventoryController extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
-  List<FarmerListing> get allListings => List<FarmerListing>.unmodifiable(_allListings);
+  List<FarmerListing> get allListings =>
+      List<FarmerListing>.unmodifiable(_allListings);
   FarmerListingCategory? get selectedCategory => _selectedCategory;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -51,7 +52,9 @@ class FarmerInventoryController extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      final FarmerListing created = await _inventoryService.createListing(listing);
+      final FarmerListing created = await _inventoryService.createListing(
+        listing,
+      );
       _allListings.insert(0, created);
       _selectedCategory = null;
       notifyListeners();
@@ -67,7 +70,9 @@ class FarmerInventoryController extends ChangeNotifier {
     _errorMessage = null;
 
     try {
-      final FarmerListing updated = await _inventoryService.updateListing(listing);
+      final FarmerListing updated = await _inventoryService.updateListing(
+        listing,
+      );
       final int index = _allListings.indexWhere(
         (FarmerListing item) => item.id == listing.id,
       );

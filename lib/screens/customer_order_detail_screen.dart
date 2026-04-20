@@ -29,15 +29,20 @@ class CustomerOrderDetailScreen extends StatelessWidget {
               children: [
                 _buildInfoSection('Order ID', order.orderId),
                 _buildInfoSection('Date', order.dateLabel),
-                _buildInfoSection('Total Amount', 'RS ${order.totalAmount.toStringAsFixed(2)}'),
+                _buildInfoSection(
+                  'Total Amount',
+                  'RS ${order.totalAmount.toStringAsFixed(2)}',
+                ),
                 _buildInfoSection('Status', order.status.label),
-                if (order.itemName != null) _buildInfoSection('Items', order.itemName!),
-                if (order.itemsText != null) _buildInfoSection('Details', order.itemsText!),
-                
+                if (order.itemName != null)
+                  _buildInfoSection('Items', order.itemName!),
+                if (order.itemsText != null)
+                  _buildInfoSection('Details', order.itemsText!),
+
                 const SizedBox(height: 24),
                 const Divider(),
                 const SizedBox(height: 16),
-                
+
                 ElevatedButton.icon(
                   onPressed: () {
                     // Simulate downloading invoice
@@ -57,8 +62,10 @@ class CustomerOrderDetailScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () {
-                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Order Cancelled Successfully')),
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Order Cancelled Successfully'),
+                        ),
                       );
                       Navigator.pop(context);
                     },
@@ -75,8 +82,12 @@ class CustomerOrderDetailScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: () {
-                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Return Request Submitted Successfully')),
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Return Request Submitted Successfully',
+                          ),
+                        ),
                       );
                       Navigator.pop(context);
                     },
@@ -88,7 +99,7 @@ class CustomerOrderDetailScreen extends StatelessWidget {
                       side: const BorderSide(color: Colors.orange),
                     ),
                   ),
-                ]
+                ],
               ],
             ),
           ),
@@ -107,13 +118,21 @@ class CustomerOrderDetailScreen extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textGrey, fontSize: 14),
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                color: AppColors.textGrey,
+                fontSize: 14,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.textDark, fontSize: 14),
+              style: const TextStyle(
+                fontWeight: FontWeight.w500,
+                color: AppColors.textDark,
+                fontSize: 14,
+              ),
             ),
           ),
         ],

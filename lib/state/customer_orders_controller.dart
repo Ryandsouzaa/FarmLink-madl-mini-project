@@ -29,7 +29,9 @@ class CustomerOrdersController extends ChangeNotifier {
 
   List<CustomerOrder> get pastOrders {
     return _orders
-        .where((CustomerOrder order) => !order.isRecent && _matchesFilter(order))
+        .where(
+          (CustomerOrder order) => !order.isRecent && _matchesFilter(order),
+        )
         .toList(growable: false);
   }
 

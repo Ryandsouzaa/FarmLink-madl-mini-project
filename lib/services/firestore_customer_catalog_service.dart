@@ -54,10 +54,10 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
     final Map<String, dynamic> productData = await _loadProductMap(productId);
     final CustomerProduct product = _productFromMap(productData);
     final DocumentReference<Map<String, dynamic>> cartRef = _firestore
-      .collection(FirestoreSchema.carts)
+        .collection(FirestoreSchema.carts)
         .doc(uid);
     final DocumentReference<Map<String, dynamic>> itemRef = cartRef
-      .collection(FirestoreSubcollections.items)
+        .collection(FirestoreSubcollections.items)
         .doc(product.id);
 
     await _firestore.runTransaction((Transaction transaction) async {
@@ -70,8 +70,10 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
       transaction.set(itemRef, <String, dynamic>{
         'id': product.id,
         'name': product.name,
-        'seller': FirestoreServiceUtils.asString(productData['ownerUid']) ?? 
-                  FirestoreServiceUtils.asString(productData['seller']) ?? '',
+        'seller':
+            FirestoreServiceUtils.asString(productData['ownerUid']) ??
+            FirestoreServiceUtils.asString(productData['seller']) ??
+            '',
         'location':
             FirestoreServiceUtils.asString(productData['location']) ?? '',
         'imageUrl': product.imageUrl,
@@ -92,10 +94,7 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
     final DocumentSnapshot<Map<String, dynamic>> direct =
         await _productsCollection.doc(productId).get();
     if (direct.exists && direct.data() != null) {
-      return <String, dynamic>{
-        'id': direct.id,
-        ...direct.data()!,
-      };
+      return <String, dynamic>{'id': direct.id, ...direct.data()!};
     }
 
     final QuerySnapshot<Map<String, dynamic>> byField =
@@ -113,8 +112,10 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
   }
 
   CustomerProduct _productFromMap(Map<String, dynamic> map) {
-    final String name = FirestoreServiceUtils.asString(map['cropName']) ?? 
-                          FirestoreServiceUtils.asString(map['name']) ?? '';
+    final String name =
+        FirestoreServiceUtils.asString(map['cropName']) ??
+        FirestoreServiceUtils.asString(map['name']) ??
+        '';
     final CustomerCatalogCategory category = FirestoreServiceUtils.enumByName(
       CustomerCatalogCategory.values,
       map['category'],
@@ -134,8 +135,7 @@ class FirestoreCustomerCatalogService implements CustomerCatalogService {
           FirestoreServiceUtils.asDouble(map['pricePerKg']) ??
           FirestoreServiceUtils.asDouble(map['pricePerUnit']) ??
           0,
-      unitLabel:
-          FirestoreServiceUtils.asString(map['unit']) ?? 'kg',
+      unitLabel: FirestoreServiceUtils.asString(map['unit']) ?? 'kg',
       imageUrl: FirestoreServiceUtils.asString(map['imageUrl']) ?? '',
       category: category,
       badge: FirestoreServiceUtils.asString(map['badge']),

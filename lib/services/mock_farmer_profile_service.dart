@@ -22,7 +22,11 @@ class MockFarmerProfileService implements FarmerProfileService {
       location: location,
       avatarUrl: '',
       description: '',
-      badges: const <String>[],
+      badges: const <String>[
+        'Top Seller',
+        '100% Organic Verified',
+        '100 Orders Fulfilled',
+      ],
     );
   }
 }

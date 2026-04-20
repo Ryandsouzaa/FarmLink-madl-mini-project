@@ -216,7 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
           : 'Please enter the OTP';
     }
 
-    if (_otpInputType == OtpInputType.code && !RegExp(r'^\d{6}$').hasMatch(input)) {
+    if (_otpInputType == OtpInputType.code &&
+        !RegExp(r'^\d{6}$').hasMatch(input)) {
       return 'OTP must be a 6-digit code';
     }
 
@@ -232,7 +233,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _switchMode(_LoginMode mode) {
@@ -389,29 +392,31 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 12),
                         Text(
                           'Request OTP to login with phone code or email sign-in link.',
-                          style: AppTextStyles.subheading.copyWith(fontSize: 13),
+                          style: AppTextStyles.subheading.copyWith(
+                            fontSize: 13,
+                          ),
                         ),
-                        if (_otpRequested && _otpInputType != OtpInputType.none)
-                          ...<Widget>[
-                            const SizedBox(height: 14),
-                            Text(
-                              _otpInputType == OtpInputType.emailLink
-                                  ? 'Email Sign-In Link'
-                                  : 'OTP Code',
-                              style: AppTextStyles.label,
-                            ),
-                            const SizedBox(height: 8),
-                            AppTextField(
-                              hint: _otpInputType == OtpInputType.emailLink
-                                  ? 'Paste sign-in link from email'
-                                  : 'Enter 6-digit OTP',
-                              controller: _otpController,
-                              keyboardType: _otpInputType == OtpInputType.code
-                                  ? TextInputType.number
-                                  : TextInputType.url,
-                              validator: _validateOtpValue,
-                            ),
-                          ],
+                        if (_otpRequested &&
+                            _otpInputType != OtpInputType.none) ...<Widget>[
+                          const SizedBox(height: 14),
+                          Text(
+                            _otpInputType == OtpInputType.emailLink
+                                ? 'Email Sign-In Link'
+                                : 'OTP Code',
+                            style: AppTextStyles.label,
+                          ),
+                          const SizedBox(height: 8),
+                          AppTextField(
+                            hint: _otpInputType == OtpInputType.emailLink
+                                ? 'Paste sign-in link from email'
+                                : 'Enter 6-digit OTP',
+                            controller: _otpController,
+                            keyboardType: _otpInputType == OtpInputType.code
+                                ? TextInputType.number
+                                : TextInputType.url,
+                            validator: _validateOtpValue,
+                          ),
+                        ],
                         if (_otpHintMessage != null) ...<Widget>[
                           const SizedBox(height: 12),
                           Container(

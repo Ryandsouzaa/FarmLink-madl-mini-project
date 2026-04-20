@@ -20,19 +20,17 @@ class FirestoreInventoryService implements InventoryService {
     final QuerySnapshot<Map<String, dynamic>> snapshot;
     try {
       snapshot = await _collection
-        .where(FirestoreFields.ownerUid, isEqualTo: uid)
-        .orderBy(FirestoreFields.createdAt, descending: true)
-        .get();
+          .where(FirestoreFields.ownerUid, isEqualTo: uid)
+          .orderBy(FirestoreFields.createdAt, descending: true)
+          .get();
     } catch (_) {
       return <FarmerListing>[];
     }
 
-    return snapshot.docs
-        .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-          final Map<String, dynamic> data = doc.data();
-          return _listingFromMap(<String, dynamic>{'id': doc.id, ...data});
-        })
-        .toList(); // growable must be true so we can insert into it
+    return snapshot.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+      final Map<String, dynamic> data = doc.data();
+      return _listingFromMap(<String, dynamic>{'id': doc.id, ...data});
+    }).toList(); // growable must be true so we can insert into it
   }
 
   @override
@@ -114,10 +112,10 @@ class FirestoreInventoryService implements InventoryService {
   }
 
   FarmerListing _listingFromMap(Map<String, dynamic> map) {
-    final String id =
-      FirestoreServiceUtils.asString(map['id']) ?? '';
+    final String id = FirestoreServiceUtils.asString(map['id']) ?? '';
 
-    final String cropName = FirestoreServiceUtils.asString(map['cropName']) ?? '';
+    final String cropName =
+        FirestoreServiceUtils.asString(map['cropName']) ?? '';
 
     final FarmerListingCategory category = FirestoreServiceUtils.enumByName(
       FarmerListingCategory.values,

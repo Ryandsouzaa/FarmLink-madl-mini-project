@@ -101,13 +101,21 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: GestureDetector(
-                           onTap: () {
-                             Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerOrderDetailScreen(order: order)));
-                           },
-                           child: _RecentOrderCard(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    CustomerOrderDetailScreen(order: order),
+                              ),
+                            );
+                          },
+                          child: _RecentOrderCard(
                             order: order,
                             statusColor: _statusColor(order.status),
-                            isReordering: _controller.isReordering(order.orderId),
+                            isReordering: _controller.isReordering(
+                              order.orderId,
+                            ),
                             onReorder: () => _reorder(order),
                           ),
                         ),
@@ -130,7 +138,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: GestureDetector(
                           onTap: () {
-                             Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerOrderDetailScreen(order: order)));
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    CustomerOrderDetailScreen(order: order),
+                              ),
+                            );
                           },
                           child: _PastOrderCard(
                             order: order,

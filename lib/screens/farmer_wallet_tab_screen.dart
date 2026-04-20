@@ -254,12 +254,18 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               ListTile(
-                leading: const Icon(Icons.phone_android, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.phone_android,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Mobile Wallet (M-Pesa/M-Paisa)'),
                 onTap: () => Navigator.pop(ctx, 'mobile'),
               ),
               ListTile(
-                leading: const Icon(Icons.account_balance, color: AppColors.primary),
+                leading: const Icon(
+                  Icons.account_balance,
+                  color: AppColors.primary,
+                ),
                 title: const Text('Direct Bank Transfer'),
                 onTap: () => Navigator.pop(ctx, 'bank'),
               ),
@@ -270,7 +276,7 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
     );
 
     if (method == null) {
-      return; 
+      return;
     }
 
     final bool success = await _controller.requestWithdrawal();
@@ -280,9 +286,9 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
     }
 
     if (success) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Withdrawal via $method initiated')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Withdrawal via $method initiated')),
+      );
       return;
     }
 
@@ -446,25 +452,36 @@ class _WalletAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: <Widget>[
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
-          child: Icon(icon, size: 16, color: iconColor),
+    return InkWell(
+      onTap: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$label feature coming soon!')),
+        );
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: Column(
+          children: <Widget>[
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+              child: Icon(icon, size: 16, color: iconColor),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textDark,
+                height: 1.2,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textDark,
-            height: 1.2,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

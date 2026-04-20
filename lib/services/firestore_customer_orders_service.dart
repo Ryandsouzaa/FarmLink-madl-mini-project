@@ -13,9 +13,9 @@ class FirestoreCustomerOrdersService implements CustomerOrdersService {
 
   CollectionReference<Map<String, dynamic>> _ordersRef(String uid) {
     return _firestore
-      .collection(FirestoreSchema.customerOrders)
+        .collection(FirestoreSchema.customerOrders)
         .doc(uid)
-      .collection(FirestoreSubcollections.orders);
+        .collection(FirestoreSubcollections.orders);
   }
 
   @override
@@ -30,8 +30,7 @@ class FirestoreCustomerOrdersService implements CustomerOrdersService {
           final Map<String, dynamic> data = doc.data();
           return CustomerOrder(
             orderId: FirestoreServiceUtils.asString(data['orderId']) ?? doc.id,
-            dateLabel:
-              FirestoreServiceUtils.asString(data['dateLabel']) ?? '',
+            dateLabel: FirestoreServiceUtils.asString(data['dateLabel']) ?? '',
             totalAmount:
                 FirestoreServiceUtils.asDouble(data['totalAmount']) ?? 0,
             status: FirestoreServiceUtils.enumByName(

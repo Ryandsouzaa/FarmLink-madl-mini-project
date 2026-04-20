@@ -17,14 +17,18 @@ void main() {
     });
 
     test('decodeDataImageUri returns null for non-data URI input', () {
-      final Uint8List? decoded = decodeDataImageUri('https://example.com/a.jpg');
+      final Uint8List? decoded = decodeDataImageUri(
+        'https://example.com/a.jpg',
+      );
 
       expect(isDataImageUri('https://example.com/a.jpg'), isFalse);
       expect(decoded, isNull);
     });
 
     test('decodeDataImageUri returns null for malformed payload', () {
-      final Uint8List? decoded = decodeDataImageUri('data:image/jpeg;base64,%%%');
+      final Uint8List? decoded = decodeDataImageUri(
+        'data:image/jpeg;base64,%%%',
+      );
 
       expect(decoded, isNull);
     });

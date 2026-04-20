@@ -41,7 +41,9 @@ class CustomerCatalogController extends ChangeNotifier {
     if (_searchQuery.isNotEmpty) {
       final String query = _searchQuery.toLowerCase();
       filtered = filtered
-          .where((CustomerProduct item) => item.name.toLowerCase().contains(query))
+          .where(
+            (CustomerProduct item) => item.name.toLowerCase().contains(query),
+          )
           .toList(growable: false);
     }
 

@@ -17,7 +17,8 @@ class CustomerCartController extends ChangeNotifier {
   String? _errorMessage;
   String _deliveryAddress = '';
 
-  List<CustomerCartItem> get items => List<CustomerCartItem>.unmodifiable(_items);
+  List<CustomerCartItem> get items =>
+      List<CustomerCartItem>.unmodifiable(_items);
   DeliveryMethod get deliveryMethod => _deliveryMethod;
   bool get isLoading => _isLoading;
   bool get isMutating => _isMutating;
@@ -32,7 +33,8 @@ class CustomerCartController extends ChangeNotifier {
   double get subtotal {
     return _items.fold<double>(
       0,
-      (double total, CustomerCartItem item) => total + (item.unitPrice * item.quantity),
+      (double total, CustomerCartItem item) =>
+          total + (item.unitPrice * item.quantity),
     );
   }
 
@@ -165,10 +167,14 @@ class CustomerCartController extends ChangeNotifier {
 
     return CustomerCheckoutData(
       customerName: '',
-      customerLocation: _deliveryMethod == DeliveryMethod.homeDelivery ? _deliveryAddress : 'Pickup from farm',
+      customerLocation: _deliveryMethod == DeliveryMethod.homeDelivery
+          ? _deliveryAddress
+          : 'Pickup from farm',
       lines: lines,
       subtotal: subtotal,
-      deliveryFee: _deliveryMethod == DeliveryMethod.homeDelivery ? deliveryFee : 0.0,
+      deliveryFee: _deliveryMethod == DeliveryMethod.homeDelivery
+          ? deliveryFee
+          : 0.0,
       total: total,
     );
   }

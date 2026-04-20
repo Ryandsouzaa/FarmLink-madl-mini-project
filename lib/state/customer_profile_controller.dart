@@ -37,6 +37,24 @@ class CustomerProfileController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> updateProfile(CustomerProfileData updatedProfile) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _profileService.updateProfile(updatedProfile);
+      _profile = updatedProfile;
+      return true;
+    } catch (error) {
+      _errorMessage = _mapError(error);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   String _mapError(Object error) {
     if (error is StateError) {
       return error.message;

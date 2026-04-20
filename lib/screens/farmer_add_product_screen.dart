@@ -4,6 +4,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../config/app_environment.dart';
 import '../models/farmer_listing.dart';
@@ -30,6 +33,9 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
 
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  bool _isListening = false;
+
   Uint8List? _selectedImageBytes;
   String? _existingImageUrl;
   bool _isPickingPhoto = false;
@@ -40,6 +46,7 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
   @override
   void initState() {
     super.initState();
+    _initSpeech();
 
     final FarmerListing? listing = widget.initialListing;
     if (listing == null) {
@@ -54,6 +61,42 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
     _existingImageUrl = listing.imageUrl;
   }
 
+  void _initSpeech() async {
+    try {
+      await _speech.initialize();
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint("Speech recognition error: $e");
+    }
+  }
+
+  void _startListening() async {
+    bool available = await _speech.initialize();
+    if (available) {
+      if (mounted) {
+        setState(() => _isListening = true);
+      }
+      _speech.listen(
+        onResult: (result) {
+          if (mounted) {
+            setState(() {
+              _descriptionController.text = result.recognizedWords;
+            });
+          }
+        },
+      );
+    }
+  }
+
+  void _stopListening() async {
+    await _speech.stop();
+    if (mounted) {
+      setState(() => _isListening = false);
+    }
+  }
+
   @override
   void dispose() {
     _cropNameController.dispose();
@@ -61,6 +104,7 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
     _priceController.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
+    _speech.cancel();
     super.dispose();
   }
 
@@ -123,9 +167,10 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
     final Uint8List? selectedBytes = _selectedImageBytes;
     if (selectedBytes != null) {
       if (AppEnvironment.useFirebaseAuth) {
-        return _uploadImageToCloudinary(selectedBytes);
+        return _uploadImage(selectedBytes);
+      } else {
+        return _uploadImage(selectedBytes); // Actually both will use the same method now
       }
-      return buildDataImageUri(selectedBytes);
     }
 
     final String existingUrl = (_existingImageUrl ?? '').trim();
@@ -136,20 +181,45 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
     return defaultImageForCategory(category);
   }
 
-  Future<String> _uploadImageToCloudinary(Uint8List bytes) async {
-    final String cloudName = 'dwliqvb4o'; // Replace with a valid Cloudinary cloud name if 'demo' fails.
-    final String uploadPreset = 'ryan1234'; // Replace with your public upload preset if needed.
-    
-    final Uri url = Uri.parse('https://api.cloudinary.com/v1_1/$cloudName/image/upload');
-    
+  Future<String> _uploadImage(Uint8List bytes) async {
+    if (AppEnvironment.useFirebaseAuth) {
+      // Use Firebase Storage when actual backend is configured
+      final String uid = FirebaseAuth.instance.currentUser?.uid ?? 'unknown_user';
+      final String fileName = '${DateTime.now().millisecondsSinceEpoch}_listing.jpg';
+      final Reference storageRef = FirebaseStorage.instance
+          .ref()
+          .child('listings/$uid/$fileName');
+
+      final UploadTask uploadTask = storageRef.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      
+      final TaskSnapshot snapshot = await uploadTask;
+      final String downloadUrl = await snapshot.ref.getDownloadURL();
+      return downloadUrl;
+    }
+
+    final String cloudName =
+        'dwliqvb4o'; // Replace with a valid Cloudinary cloud name if 'demo' fails.
+    final String uploadPreset =
+        'ryan1234'; // Replace with your public upload preset if needed.
+
+    final Uri url = Uri.parse(
+      'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
+    );
+
     final http.MultipartRequest request = http.MultipartRequest('POST', url)
       ..fields['upload_preset'] = uploadPreset
-      ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: 'listing.jpg'));
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: 'listing.jpg'),
+      );
 
     final http.StreamedResponse response = await request.send();
     if (response.statusCode == 200) {
       final String responseData = await response.stream.bytesToString();
-      final Map<String, dynamic> jsonResponse = jsonDecode(responseData) as Map<String, dynamic>;
+      final Map<String, dynamic> jsonResponse =
+          jsonDecode(responseData) as Map<String, dynamic>;
       return jsonResponse['secure_url'] as String;
     } else {
       throw Exception('Failed to upload image to Cloudinary');
@@ -218,7 +288,9 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
       if (!mounted) {
         return;
       }
-      _showSnackBar('Unable to save listing right now. Please test Cloudinary upload settings or try again.');
+      _showSnackBar(
+        'Unable to save listing right now. Please test Cloudinary upload settings or try again.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -342,7 +414,27 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        const Text('Description', style: AppTextStyles.label),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Description',
+                              style: AppTextStyles.label,
+                            ),
+                            IconButton(
+                              onPressed: _isListening
+                                  ? _stopListening
+                                  : _startListening,
+                              icon: Icon(
+                                _isListening ? Icons.mic : Icons.mic_none,
+                                color: _isListening
+                                    ? AppColors.primary
+                                    : AppColors.textGrey,
+                              ),
+                              tooltip: 'Use voice to dictate description',
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 6),
                         _InputField(
                           controller: _descriptionController,

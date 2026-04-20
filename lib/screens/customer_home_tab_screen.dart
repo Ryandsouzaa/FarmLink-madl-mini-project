@@ -47,98 +47,109 @@ class _CustomerHomeTabScreenState extends State<CustomerHomeTabScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                CustomerAppHeader(onCartTap: widget.onOpenCart, showCart: true),
-                const SizedBox(height: 12),
-                CustomerSearchBar(
-                  hint: 'Search products...',
-                  onChanged: _controller.setSearchQuery,
-                ),
-                const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: _controller.categories
-                        .map((CustomerCatalogCategory category) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: CustomerFilterChip(
-                              label: category.label,
-                              selected:
-                                  _controller.selectedCategory == category,
-                              onTap: () => _controller.selectCategory(category),
-                            ),
-                          );
-                        })
-                        .toList(growable: false),
+                  CustomerAppHeader(
+                    onCartTap: widget.onOpenCart,
+                    showCart: true,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Text(
-                      '${_controller.filteredProducts.length} Products',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                  const SizedBox(height: 12),
+                  CustomerSearchBar(
+                    hint: 'Search products...',
+                    onChanged: _controller.setSearchQuery,
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _controller.categories
+                          .map((CustomerCatalogCategory category) {
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: CustomerFilterChip(
+                                label: category.label,
+                                selected:
+                                    _controller.selectedCategory == category,
+                                onTap: () =>
+                                    _controller.selectCategory(category),
+                              ),
+                            );
+                          })
+                          .toList(growable: false),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Text(
+                        '${_controller.filteredProducts.length} Products',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.sort,
+                        size: 16,
                         color: AppColors.textGrey,
                       ),
-                    ),
-                    const Spacer(),
-                    const Icon(Icons.sort, size: 16, color: AppColors.textGrey),
-                    const SizedBox(width: 4),
-                    const Text(
-                      'Sort by: Popular',
-                      style: TextStyle(fontSize: 13, color: AppColors.textGrey),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (_controller.isLoading && _controller.products.isEmpty)
-                  const _CatalogStatusCard(
-                    title: 'Loading products...',
-                    message: 'Please wait while we fetch the latest catalog.',
-                    showLoader: true,
-                  )
-                else if (_controller.errorMessage != null &&
-                    _controller.products.isEmpty)
-                  _CatalogStatusCard(
-                    title: 'Unable to load products',
-                    message: _controller.errorMessage!,
-                    actionLabel: 'Retry',
-                    onAction: _controller.loadCatalog,
-                  )
-                else if (_controller.filteredProducts.isEmpty)
-                  const _CatalogStatusCard(
-                    title: 'No products found',
-                    message:
-                        'Try a different category or come back later for fresh listings.',
-                  )
-                else
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _controller.filteredProducts.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 0.74,
+                      const SizedBox(width: 4),
+                      const Text(
+                        'Sort by: Popular',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textGrey,
                         ),
-                    itemBuilder: (BuildContext context, int index) {
-                      final CustomerProduct product =
-                          _controller.filteredProducts[index];
-
-                      return _ProductCard(
-                        product: product,
-                        isAdding: _controller.isAddingToCart(product.id),
-                        isWishlisted: _controller.isWishlisted(product.id),
-                        onAdd: () => _addToCart(product),
-                        onToggleWishlist: () =>
-                            _controller.toggleWishlist(product.id),
-                      );
-                    },
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 10),
+                  if (_controller.isLoading && _controller.products.isEmpty)
+                    const _CatalogStatusCard(
+                      title: 'Loading products...',
+                      message: 'Please wait while we fetch the latest catalog.',
+                      showLoader: true,
+                    )
+                  else if (_controller.errorMessage != null &&
+                      _controller.products.isEmpty)
+                    _CatalogStatusCard(
+                      title: 'Unable to load products',
+                      message: _controller.errorMessage!,
+                      actionLabel: 'Retry',
+                      onAction: _controller.loadCatalog,
+                    )
+                  else if (_controller.filteredProducts.isEmpty)
+                    const _CatalogStatusCard(
+                      title: 'No products found',
+                      message:
+                          'Try a different category or come back later for fresh listings.',
+                    )
+                  else
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _controller.filteredProducts.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 0.74,
+                          ),
+                      itemBuilder: (BuildContext context, int index) {
+                        final CustomerProduct product =
+                            _controller.filteredProducts[index];
+
+                        return _ProductCard(
+                          product: product,
+                          isAdding: _controller.isAddingToCart(product.id),
+                          isWishlisted: _controller.isWishlisted(product.id),
+                          onAdd: () => _addToCart(product),
+                          onToggleWishlist: () =>
+                              _controller.toggleWishlist(product.id),
+                        );
+                      },
+                    ),
                 ],
               ),
             ),

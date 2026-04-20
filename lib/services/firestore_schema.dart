@@ -12,6 +12,7 @@ class FirestoreSchema {
   static const String farmerListings = 'farmerListings';
   static const String farmerOrders = 'farmerOrders';
   static const String farmerConversations = 'farmerConversations';
+  static const String chatHistory = 'chatHistory';
   static const String farmerWallet = 'farmerWallet';
   static const String farmerProfiles = 'farmerProfiles';
   static const String farmerSupport = 'farmerSupport';

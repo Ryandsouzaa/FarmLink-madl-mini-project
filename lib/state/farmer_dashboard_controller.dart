@@ -12,9 +12,9 @@ class FarmerDashboardController extends ChangeNotifier {
     required FarmerOrdersService ordersService,
     required FarmerWalletService walletService,
     required InventoryService inventoryService,
-  })  : _ordersService = ordersService,
-        _walletService = walletService,
-        _inventoryService = inventoryService;
+  }) : _ordersService = ordersService,
+       _walletService = walletService,
+       _inventoryService = inventoryService;
 
   final FarmerOrdersService _ordersService;
   final FarmerWalletService _walletService;

@@ -9,10 +9,7 @@ class FarmerWalletSummary {
   final double totalEarnings;
   final double pendingAmount;
 
-  FarmerWalletSummary copyWith({
-    double? totalEarnings,
-    double? pendingAmount,
-  }) {
+  FarmerWalletSummary copyWith({double? totalEarnings, double? pendingAmount}) {
     return FarmerWalletSummary(
       totalEarnings: totalEarnings ?? this.totalEarnings,
       pendingAmount: pendingAmount ?? this.pendingAmount,
