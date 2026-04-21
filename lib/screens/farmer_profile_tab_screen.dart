@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/farmer_profile.dart';
+import '../models/farmer_listing.dart';
 import '../services/farmer_profile_service_factory.dart';
+import '../services/inventory_service_factory.dart';
 import '../state/farmer_profile_controller.dart';
+import '../state/farmer_inventory_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/farmer_side_widgets.dart';
 
@@ -32,6 +35,7 @@ class FarmerProfileTabScreen extends StatefulWidget {
 
 class _FarmerProfileTabScreenState extends State<FarmerProfileTabScreen> {
   late final FarmerProfileController _controller;
+  late final FarmerInventoryController _inventoryController;
 
   @override
   void initState() {
@@ -44,20 +48,26 @@ class _FarmerProfileTabScreenState extends State<FarmerProfileTabScreen> {
       ),
     );
     _controller.loadProfile();
+    _inventoryController = FarmerInventoryController(
+      inventoryService: buildInventoryService(),
+    );
+    _inventoryController.loadListings();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _inventoryController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
+      animation: Listenable.merge(<Listenable>[_controller, _inventoryController]),
       builder: (BuildContext context, Widget? child) {
         final FarmerProfileData? profile = _controller.profile;
+        final List<FarmerListing> listings = _inventoryController.allListings;
 
         return SingleChildScrollView(
           child: Padding(
@@ -199,7 +209,7 @@ class _FarmerProfileTabScreenState extends State<FarmerProfileTabScreen> {
                   const SizedBox(height: 8),
                   _QuickActionTile(
                     icon: Icons.inventory_2,
-                    label: 'My Products',
+                    label: 'My Products (${listings.length})',
                     onTap: widget.onOpenShop,
                   ),
                   _QuickActionTile(
@@ -211,6 +221,11 @@ class _FarmerProfileTabScreenState extends State<FarmerProfileTabScreen> {
                     icon: Icons.support_agent,
                     label: 'Help & Support',
                     onTap: widget.onOpenSupport,
+                  ),
+                  const SizedBox(height: 4),
+                  _MyProductsPreview(
+                    listings: listings,
+                    onTapShop: widget.onOpenShop,
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -335,6 +350,82 @@ class _QuickActionTile extends StatelessWidget {
           ),
         ),
         trailing: const Icon(Icons.chevron_right, color: AppColors.cardBorder),
+      ),
+    );
+  }
+}
+
+class _MyProductsPreview extends StatelessWidget {
+  const _MyProductsPreview({
+    required this.listings,
+    required this.onTapShop,
+  });
+
+  final List<FarmerListing> listings;
+  final VoidCallback onTapShop;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 4, bottom: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.inputBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.inventory_2_outlined, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'My Products',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onTapShop,
+                child: const Text('Open shop'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            listings.isEmpty
+                ? 'No products published yet.'
+                : '${listings.length} product${listings.length == 1 ? '' : 's'} published.',
+            style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+          ),
+          if (listings.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: listings
+                  .take(3)
+                  .map(
+                    (FarmerListing listing) => Chip(
+                      label: Text(
+                        listing.cropName,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      backgroundColor: AppColors.white,
+                      side: const BorderSide(color: AppColors.inputBorder),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+          ],
+        ],
       ),
     );
   }

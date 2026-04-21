@@ -87,8 +87,48 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
                       iconColor: const Color(0xFFEA580C),
                       label: 'Invoices',
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('No unfulfilled invoices at the moment.')),
+                        showModalBottomSheet(
+                          context: context,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                          ),
+                          builder: (context) {
+                            return Container(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Recent Invoices', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                  const SizedBox(height: 16),
+                                  if (_controller.transactions.isEmpty)
+                                    const Text('No invoices available yet.', style: TextStyle(color: AppColors.textGrey))
+                                  else
+                                    ..._controller.transactions
+                                        .where((t) => t.type == FarmerWalletTransactionType.paymentReceived)
+                                        .take(5)
+                                        .map((t) => ListTile(
+                                              leading: const Icon(Icons.description, color: AppColors.primary),
+                                              title: Text('INV-${t.id.hashCode.abs().toString().substring(0, 5)}'),
+                                              subtitle: Text('Generated: ${t.timeLabel}'),
+                                              trailing: Text('RS ${t.amount.toStringAsFixed(0)}', style: const TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold)),
+                                              onTap: () {
+                                                Navigator.pop(context);
+                                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Downloading Invoice...')));
+                                              },
+                                            )),
+                                  const SizedBox(height: 20),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: ElevatedButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text('Close'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
                         );
                       },
                     ),

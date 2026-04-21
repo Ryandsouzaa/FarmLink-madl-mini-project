@@ -23,6 +23,16 @@ class RemoteInventoryService implements InventoryService {
   }
 
   @override
+  Future<List<FarmerListing>> fetchGlobalMarketListings() async {
+    final Map<String, dynamic> payload = await _getJson('/market/listings/global');
+    final List<dynamic> items = _extractListingArray(payload);
+
+    return items
+        .map((dynamic item) => _listingFromMap(_asMap(item)))
+        .toList(growable: false);
+  }
+
+  @override
   Future<FarmerListing> createListing(FarmerListing listing) async {
     final Map<String, dynamic> payload = await _postJson(
       '/farmer/listings',

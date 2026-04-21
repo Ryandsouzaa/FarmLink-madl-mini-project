@@ -218,7 +218,12 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                                 final Uri url = Uri.parse(
                                     'https://www.google.com/maps/search/?api=1&query=$lat,$lng');
                                 try {
-                                  await launchUrl(url, mode: LaunchMode.externalApplication);
+                                  final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
+                                  if (!launched && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Could not open maps. No supported app found.')),
+                                    );
+                                  }
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -245,6 +250,47 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                   ] else ...[
                     DeliveryTrackingMap(tracking: tracking),
                     const SizedBox(height: 12),
+                    if (tracking.trackingLat != null && tracking.trackingLng != null && tracking.destinationLat != null && tracking.destinationLng != null) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final double? lat = tracking.trackingLat;
+                            final double? lng = tracking.trackingLng;
+                            final double? destLat = tracking.destinationLat;
+                            final double? destLng = tracking.destinationLng;
+                            if (lat == null || lng == null || destLat == null || destLng == null) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Tracking or destination location is missing.')),
+                                );
+                              }
+                              return;
+                            }
+                            
+                            final Uri url = Uri.parse('https://www.google.com/maps/dir/?api=1&origin=$lat,$lng&destination=$destLat,$destLng');
+                            try {
+                              if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Could not open map navigation.')),
+                                  );
+                                }
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Could not open map navigation.')),
+                                );
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.directions),
+                          label: const Text('View Route on Google Maps'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     const Text(
                       'Tracking Details',
                       style: TextStyle(

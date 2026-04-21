@@ -19,9 +19,9 @@ class FirestoreInventoryService implements InventoryService {
     final String uid = FirestoreServiceUtils.currentUid;
     final QuerySnapshot<Map<String, dynamic>> snapshot;
     try {
+      // Note: Dropping orderBy to prevent breaking due to missing index
       snapshot = await _collection
           .where(FirestoreFields.ownerUid, isEqualTo: uid)
-          .orderBy(FirestoreFields.createdAt, descending: true)
           .get();
     } catch (_) {
       return <FarmerListing>[];
@@ -31,6 +31,26 @@ class FirestoreInventoryService implements InventoryService {
       final Map<String, dynamic> data = doc.data();
       return _listingFromMap(<String, dynamic>{'id': doc.id, ...data});
     }).toList(); // growable must be true so we can insert into it
+  }
+
+  @override
+  Future<List<FarmerListing>> fetchGlobalMarketListings() async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot;
+    try {
+      // Note: Ordering might require a composite index if combined with where.
+      // Dropping orderBy here to ensure it works without manual index creation.
+      snapshot = await _collection
+          .where('isAvailable', isEqualTo: true)
+          .limit(15)
+          .get();
+    } catch (_) {
+      return <FarmerListing>[];
+    }
+
+    return snapshot.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+      final Map<String, dynamic> data = doc.data();
+      return _listingFromMap(<String, dynamic>{'id': doc.id, ...data});
+    }).toList(growable: false);
   }
 
   @override

@@ -18,20 +18,58 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
   @override
   Future<CustomerDeliveryTracking> fetchTracking() async {
     final String uid = FirestoreServiceUtils.currentUid;
-    final DocumentReference<Map<String, dynamic>> docRef = _docRef(uid);
-    final DocumentSnapshot<Map<String, dynamic>> snapshot = await docRef.get();
+    final snapshot = await _firestore
+        .collection(FirestoreSchema.customerOrders)
+        .doc(uid)
+        .collection(FirestoreSubcollections.orders)
+        .orderBy('createdAt', descending: true)
+        .limit(1)
+        .get();
 
-    if (!snapshot.exists || snapshot.data() == null) {
-      return const CustomerDeliveryTracking(
-        orderCode: '',
-        statusLabel: '',
-        estimatedDeliveryLabel: '',
-        selectedOption: DeliveryOption.deliveryService,
-        timeline: <DeliveryTrackingEvent>[],
-      );
+    if (snapshot.docs.isEmpty) {
+      return _defaultTracking();
+    }
+    
+    final doc = snapshot.docs.first;
+    final data = doc.data();
+    final orderId = FirestoreServiceUtils.asString(data['orderId']) ?? doc.id;
+    final location = FirestoreServiceUtils.asString(data['location']) ?? data['address'] ?? '123 Market Street, City Center';
+    final statusLabel = FirestoreServiceUtils.asString(data['status']) ?? 'On the way';
+    final displayStatus = statusLabel == 'pending' ? 'Pending' : (statusLabel == 'delivered' ? 'Completed' : 'On the way');
+    
+    List<DeliveryTrackingEvent> dynamicTimeline = [];
+    if (statusLabel == 'pending') {
+      dynamicTimeline = const [
+        DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Processing', state: DeliveryEventState.active),
+        DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'Pending', state: DeliveryEventState.pending),
+        DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Pending', state: DeliveryEventState.pending),
+      ];
+    } else if (statusLabel == 'delivered') {
+      dynamicTimeline = const [
+        DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Done', state: DeliveryEventState.done),
+        DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'Done', state: DeliveryEventState.done),
+        DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Done', state: DeliveryEventState.done),
+      ];
+    } else {
+      dynamicTimeline = const [
+        DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Done', state: DeliveryEventState.done),
+        DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'On the way', state: DeliveryEventState.active),
+        DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Pending', state: DeliveryEventState.pending),
+      ];
     }
 
-    return _fromMap(snapshot.data()!);
+    return CustomerDeliveryTracking(
+      orderCode: orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId,
+      statusLabel: displayStatus,
+      estimatedDeliveryLabel: FirestoreServiceUtils.asString(data['dateLabel']) ?? 'Today, 2:00 PM',
+      selectedOption: DeliveryOption.deliveryService,
+      timeline: dynamicTimeline,
+      destinationAddress: location,
+      trackingLat: 19.0760,
+      trackingLng: 72.8777,
+      destinationLat: 19.0800,
+      destinationLng: 72.8800,
+    );
   }
 
   @override
@@ -57,15 +95,59 @@ class FirestoreCustomerDeliveryService implements CustomerDeliveryService {
   @override
   Stream<List<CustomerDeliveryTracking>> watchAllTrackings() {
     final String uid = FirestoreServiceUtils.currentUid;
-    // Assuming there is a subcollection or multiple deliveries. If only one, return a list of 1.
-    return _firestore.collection(FirestoreSchema.customerDelivery)
-                     .where(FirestoreFields.uid, isEqualTo: uid)
-                     .snapshots()
-                     .map((snapshot) {
+    
+    // Listen to actual orders from the Firestore orders table
+    return _firestore
+        .collection(FirestoreSchema.customerOrders)
+        .doc(uid)
+        .collection(FirestoreSubcollections.orders)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snapshot) {
       if (snapshot.docs.isEmpty) {
         return [_defaultTracking()];
       }
-      return snapshot.docs.map((doc) => _fromMap(doc.data())).toList();
+      return snapshot.docs.map((doc) {
+        final data = doc.data();
+        final orderId = FirestoreServiceUtils.asString(data['orderId']) ?? doc.id;
+        final location = FirestoreServiceUtils.asString(data['location']) ?? data['address'] ?? '123 Market Street, City Center';
+        final statusLabel = FirestoreServiceUtils.asString(data['status']) ?? 'On the way';
+        final displayStatus = statusLabel == 'pending' ? 'Pending' : (statusLabel == 'delivered' ? 'Completed' : 'On the way');
+        
+        List<DeliveryTrackingEvent> dynamicTimeline = [];
+        if (statusLabel == 'pending') {
+          dynamicTimeline = const [
+            DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Processing', state: DeliveryEventState.active),
+            DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'Pending', state: DeliveryEventState.pending),
+            DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Pending', state: DeliveryEventState.pending),
+          ];
+        } else if (statusLabel == 'delivered') {
+          dynamicTimeline = const [
+            DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Done', state: DeliveryEventState.done),
+            DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'Done', state: DeliveryEventState.done),
+            DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Done', state: DeliveryEventState.done),
+          ];
+        } else {
+          dynamicTimeline = const [
+            DeliveryTrackingEvent(title: 'Order Placed', subtitle: 'Done', state: DeliveryEventState.done),
+            DeliveryTrackingEvent(title: 'Dispatched', subtitle: 'On the way', state: DeliveryEventState.active),
+            DeliveryTrackingEvent(title: 'Delivered', subtitle: 'Pending', state: DeliveryEventState.pending),
+          ];
+        }
+
+        return CustomerDeliveryTracking(
+          orderCode: orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId,
+          statusLabel: displayStatus,
+          estimatedDeliveryLabel: FirestoreServiceUtils.asString(data['dateLabel']) ?? 'Today, 2:00 PM',
+          selectedOption: DeliveryOption.deliveryService,
+          timeline: dynamicTimeline,
+          destinationAddress: location,
+          trackingLat: 19.0760, // Placeholder mapping or real if exists in order
+          trackingLng: 72.8777,
+          destinationLat: 19.0800,
+          destinationLng: 72.8800,
+        );
+      }).toList();
     });
   }
 

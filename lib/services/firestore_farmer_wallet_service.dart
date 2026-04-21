@@ -22,111 +22,122 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
   @override
   Future<FarmerWalletSummary> fetchSummary() async {
     final String uid = FirestoreServiceUtils.currentUid;
-    final DocumentReference<Map<String, dynamic>> docRef = _summaryRef(uid);
-    DocumentSnapshot<Map<String, dynamic>>? snapshot;
-    try {
-      snapshot = await docRef.get();
-    } catch (_) {
-      // Fallback
-    }
+    
+    double earnings = 0.0;
+    double pending = 0.0;
 
-    if (snapshot == null || !snapshot.exists || snapshot.data() == null) {
-      const FarmerWalletSummary initial = FarmerWalletSummary(
-        totalEarnings: 0,
-        pendingAmount: 0,
-      );
-      try {
-        await docRef.set(<String, dynamic>{
-          'totalEarnings': initial.totalEarnings,
-          'pendingAmount': initial.pendingAmount,
-          FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } catch (_) {}
-      return initial;
-    }
+    try {
+      final QuerySnapshot<Map<String, dynamic>> ordersSnapshot = await _firestore
+          .collection(FirestoreSchema.farmerOrders)
+          .doc(uid)
+          .collection(FirestoreSubcollections.orders)
+          .get();
+
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in ordersSnapshot.docs) {
+        final Map<String, dynamic> data = doc.data();
+        final String statusStr = FirestoreServiceUtils.asString(data['status']) ?? 'pending';
+        final double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+
+        if (statusStr == 'shipped' || statusStr == 'delivered') {
+          earnings += amount;
+        } else if (statusStr == 'pending' || statusStr == 'processing') {
+          pending += amount;
+        }
+      }
+
+      final QuerySnapshot<Map<String, dynamic>> txSnapshot = await _transactionsRef(uid).get();
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in txSnapshot.docs) {
+        final Map<String, dynamic> data = doc.data();
+        final String type = FirestoreServiceUtils.asString(data['type']) ?? '';
+        final double amount = FirestoreServiceUtils.asDouble(data['amount']) ?? 0;
+        if (type == FarmerWalletTransactionType.withdrawal.name) {
+          earnings -= amount; // subtract from earnings
+        }
+      }
+    } catch (_) {}
 
     return FarmerWalletSummary(
-      totalEarnings:
-          FirestoreServiceUtils.asDouble(snapshot.data()?['totalEarnings']) ??
-          0,
-      pendingAmount:
-          FirestoreServiceUtils.asDouble(snapshot.data()?['pendingAmount']) ??
-          0,
+      totalEarnings: earnings > 0 ? earnings : 0,
+      pendingAmount: pending > 0 ? pending : 0,
     );
   }
 
   @override
   Future<List<FarmerWalletTransaction>> fetchTransactions() async {
     final String uid = FirestoreServiceUtils.currentUid;
-    final QuerySnapshot<Map<String, dynamic>> snapshot;
-    try {
-      snapshot = await _transactionsRef(uid).get();
-    } catch (_) {
-      return <FarmerWalletTransaction>[];
-    }
+    final List<FarmerWalletTransaction> transactions = <FarmerWalletTransaction>[];
 
-    return snapshot.docs
-        .map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-          final Map<String, dynamic> data = doc.data();
-          return FarmerWalletTransaction(
-            id: FirestoreServiceUtils.asString(data['id']) ?? doc.id,
-            type: FirestoreServiceUtils.enumByName(
-              FarmerWalletTransactionType.values,
-              data['type'],
-              fallback: FarmerWalletTransactionType.paymentReceived,
-            ),
-            title: FirestoreServiceUtils.asString(data['title']) ?? '',
-            subtitle: FirestoreServiceUtils.asString(data['subtitle']) ?? '',
-            amount: FirestoreServiceUtils.asDouble(data['amount']) ?? 0,
-            timeLabel: FirestoreServiceUtils.asString(data['timeLabel']) ?? '',
-          );
-        })
-        .toList(growable: false);
+    try {
+      final QuerySnapshot<Map<String, dynamic>> txSnapshot = await _transactionsRef(uid).get();
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in txSnapshot.docs) {
+        final Map<String, dynamic> data = doc.data();
+        transactions.add(FarmerWalletTransaction(
+          id: FirestoreServiceUtils.asString(data['id']) ?? doc.id,
+          type: FirestoreServiceUtils.enumByName(
+            FarmerWalletTransactionType.values,
+            data['type'],
+            fallback: FarmerWalletTransactionType.withdrawal,
+          ),
+          title: FirestoreServiceUtils.asString(data['title']) ?? '',
+          subtitle: FirestoreServiceUtils.asString(data['subtitle']) ?? '',
+          amount: FirestoreServiceUtils.asDouble(data['amount']) ?? 0,
+          timeLabel: FirestoreServiceUtils.asString(data['timeLabel']) ?? '',
+        ));
+      }
+
+      final QuerySnapshot<Map<String, dynamic>> ordersSnapshot = await _firestore
+          .collection(FirestoreSchema.farmerOrders)
+          .doc(uid)
+          .collection(FirestoreSubcollections.orders)
+          .get();
+
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in ordersSnapshot.docs) {
+        final Map<String, dynamic> data = doc.data();
+        final String statusStr = FirestoreServiceUtils.asString(data['status']) ?? 'pending';
+        final double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+        final String orderCode = FirestoreServiceUtils.asString(data['orderCode']) ?? doc.id;
+        final String orderedOn = FirestoreServiceUtils.asString(data['orderedOn']) ?? '';
+
+        if (statusStr == 'shipped' || statusStr == 'delivered') {
+          transactions.add(FarmerWalletTransaction(
+            id: orderCode,
+            type: FarmerWalletTransactionType.paymentReceived,
+            title: 'Order $orderCode',
+            subtitle: 'Payment received',
+            amount: amount,
+            timeLabel: orderedOn,
+          ));
+        }
+      }
+    } catch (_) {}
+
+    return transactions;
   }
 
   @override
   Future<void> requestWithdrawal() async {
     final String uid = FirestoreServiceUtils.currentUid;
-    final DocumentReference<Map<String, dynamic>> summaryRef = _summaryRef(uid);
     final DocumentReference<Map<String, dynamic>> transactionRef =
         _transactionsRef(
           uid,
         ).doc(DateTime.now().millisecondsSinceEpoch.toString());
 
-    await _firestore.runTransaction((Transaction transaction) async {
-      final DocumentSnapshot<Map<String, dynamic>> summarySnapshot =
-          await transaction.get(summaryRef);
+    final FarmerWalletSummary summary = await fetchSummary();
 
-      final double currentPending = summarySnapshot.exists
-          ? FirestoreServiceUtils.asDouble(
-                  summarySnapshot.data()?['pendingAmount'],
-                ) ??
-                0
-          : 0;
+    if (summary.totalEarnings <= 0) {
+      throw StateError('No cleared balance available for withdrawal.');
+    }
 
-      if (currentPending <= 0) {
-        throw StateError('No pending balance available for withdrawal.');
-      }
+    final double withdrawalAmount = summary.totalEarnings;
 
-      final double withdrawalAmount = currentPending;
-      final double updatedPending = (currentPending - withdrawalAmount)
-          .clamp(0, double.infinity)
-          .toDouble();
-
-      transaction.set(summaryRef, <String, dynamic>{
-        'pendingAmount': updatedPending,
-        FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      transaction.set(transactionRef, <String, dynamic>{
-        'id': transactionRef.id,
-        'type': FarmerWalletTransactionType.withdrawal.name,
-        'title': 'withdrawal',
-        'subtitle': '',
-        'amount': withdrawalAmount,
-        'timeLabel': FirestoreServiceUtils.dateLabelFrom(DateTime.now()),
-        FirestoreFields.createdAt: FieldValue.serverTimestamp(),
-      });
+    await transactionRef.set(<String, dynamic>{
+      'id': transactionRef.id,
+      'type': FarmerWalletTransactionType.withdrawal.name,
+      'title': 'Withdrawal',
+      'subtitle': 'To bank account',
+      'amount': withdrawalAmount,
+      'timeLabel': FirestoreServiceUtils.dateLabelFrom(DateTime.now()),
+      FirestoreFields.createdAt: FieldValue.serverTimestamp(),
     });
   }
 }

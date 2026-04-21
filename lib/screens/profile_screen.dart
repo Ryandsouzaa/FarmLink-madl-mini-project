@@ -36,6 +36,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authController = context.watch<AuthController>();
+    final currentUser = authController.currentUser;
+    final fallbackName = currentUser?.fullName ?? 'Customer';
+    final fallbackEmail = currentUser?.email ?? 'No email provided';
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (BuildContext context, Widget? child) {
@@ -76,7 +81,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           image: DecorationImage(
                             fit: BoxFit.cover,
-                            image: NetworkImage(profile.avatarUrl),
+                            image: profile.avatarUrl.isNotEmpty
+                                ? NetworkImage(profile.avatarUrl)
+                                : const NetworkImage(
+                                    'https://ui-avatars.com/api/?name=Customer&background=random'),
                           ),
                         ),
                       ),
@@ -86,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              profile.fullName,
+                              profile.fullName.isNotEmpty ? profile.fullName : fallbackName,
                               style: const TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
@@ -124,11 +132,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _InfoLine(icon: Icons.call, text: profile.phone),
-                  _InfoLine(icon: Icons.email_outlined, text: profile.email),
-                  _InfoLine(
+                  if (profile.phone.isNotEmpty) _InfoLine(icon: Icons.call, text: profile.phone),
+                  _InfoLine(icon: Icons.email_outlined, text: profile.email.isNotEmpty ? profile.email : fallbackEmail),
+                  if (profile.location.isNotEmpty)
+                    _InfoLine(
+                      icon: Icons.location_on_outlined,
+                      text: profile.location,
+                    ),
+                  const SizedBox(height: 10),
+                  const Divider(color: AppColors.inputBorder),
+                  const SizedBox(height: 8),
+                  _ActionTile(
+                    icon: Icons.settings_outlined,
+                    title: 'Settings',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Settings coming soon')));
+                    },
+                  ),
+                  _ActionTile(
                     icon: Icons.location_on_outlined,
-                    text: profile.location,
+                    title: 'Saved Addresses',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Addresses coming soon')));
+                    },
+                  ),
+                  _ActionTile(
+                    icon: Icons.payment_outlined,
+                    title: 'Payment Methods',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment Methods coming soon')));
+                    },
+                  ),
+                  _ActionTile(
+                    icon: Icons.help_outline,
+                    title: 'Help & Support',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Help & Support coming soon')));
+                    },
                   ),
                   const SizedBox(height: 10),
                   const Divider(color: AppColors.inputBorder),
@@ -142,20 +182,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...profile.recentOrders.map((CustomerProfileOrder order) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: InkWell(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening Order ${order.id}...')));
-                        },
-                        child: _ProfileOrderCard(
-                          order: order,
-                          statusColor: _statusColor(order.status),
+                  if (profile.recentOrders.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Text('No recent orders.', style: TextStyle(color: AppColors.textGrey, fontSize: 14)),
+                    )
+                  else
+                    ...profile.recentOrders.map((CustomerProfileOrder order) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: InkWell(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening Order ${order.id}...')));
+                          },
+                          child: _ProfileOrderCard(
+                            order: order,
+                            statusColor: _statusColor(order.status),
+                          ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
                   const SizedBox(height: 10),
                   const Text(
                     'Favorite Shops',
@@ -166,22 +212,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: profile.favoriteShops
-                        .map((CustomerFavoriteShop shop) {
-                          return InkWell(
-                            onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening ${shop.name}...')));
-                            },
-                            child: _FavoriteShop(
-                              name: shop.name,
-                              category: shop.category,
-                            ),
-                          );
-                        })
-                        .toList(growable: false),
-                  ),
+                  if (profile.favoriteShops.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Text('No favorite shops yet.', style: TextStyle(color: AppColors.textGrey, fontSize: 14)),
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: profile.favoriteShops
+                          .map((CustomerFavoriteShop shop) {
+                            return InkWell(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening ${shop.name}...')));
+                              },
+                              child: _FavoriteShop(
+                                name: shop.name,
+                                category: shop.category,
+                              ),
+                            );
+                          })
+                          .toList(growable: false),
+                    ),
                   const SizedBox(height: 12),
                   const Text(
                     'My Reviews',
@@ -192,17 +244,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...profile.reviews.map((CustomerReview review) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: InkWell(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening review for ${review.shop}...')));
-                        },
-                        child: _ReviewCard(review: review),
-                      ),
-                    );
-                  }),
+                  if (profile.reviews.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Text('You have not written any reviews yet.', style: TextStyle(color: AppColors.textGrey, fontSize: 14)),
+                    )
+                  else
+                    ...profile.reviews.map((CustomerReview review) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: InkWell(
+                          onTap: () {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Opening review for ${review.shop}...')));
+                          },
+                          child: _ReviewCard(review: review),
+                        ),
+                      );
+                    }),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
@@ -515,5 +573,44 @@ class _ReviewCard extends StatelessWidget {
       }
       return const Icon(Icons.star_border, color: Color(0xFFFBBF24), size: 15);
     });
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 20, color: AppColors.textDark),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textDark,
+                ),
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 20, color: AppColors.textGrey),
+          ],
+        ),
+      ),
+    );
   }
 }

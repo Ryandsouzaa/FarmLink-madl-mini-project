@@ -11,6 +11,12 @@ class MockInventoryService implements InventoryService {
   }
 
   @override
+  Future<List<FarmerListing>> fetchGlobalMarketListings() async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    return _listings.where((listing) => listing.isAvailable).take(10).toList(growable: false);
+  }
+
+  @override
   Future<FarmerListing> createListing(FarmerListing listing) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     _listings.insert(0, listing);

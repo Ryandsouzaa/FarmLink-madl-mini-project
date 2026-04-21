@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "85371416295-p0b6ff6c8idvoqornaffkvn3366g91m3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mad_mini_project",
+            "certificate_hash": "93276b2a49131eebd3bf226364ab7b71d2bbd11e"
+          }
+        },
+        {
           "client_id": "85371416295-uod7qid3a14b7mgaemob86635nvpj6qu.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -43,5 +51,5 @@
       }
     }
   ],
-  "configuration_version": ""
+  "configuration_version": "1"
 }

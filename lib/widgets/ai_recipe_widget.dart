@@ -3,6 +3,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../config/app_environment.dart';
 import '../models/customer_cart.dart';
+import '../theme/app_theme.dart';
 
 class AIRecipeWidget extends StatefulWidget {
   const AIRecipeWidget({super.key, required this.cartItems});
@@ -94,34 +95,34 @@ class _AIRecipeWidgetState extends State<AIRecipeWidget> {
       padding: const EdgeInsets.all(14),
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDF4FF), // very light purple/pink
+        color: AppColors.primary.withValues(alpha: 0.1), // very light green
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF5D0FE)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
-              Icon(Icons.auto_awesome, color: Color(0xFFC026D3), size: 20),
+          const Row(
+            children: [
+              Icon(Icons.auto_awesome, color: AppColors.primary, size: 20),
               SizedBox(width: 8),
               Text(
                 'AI Recipe Idea',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF86198F),
+                  color: AppColors.primary,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.0),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
               child: Text(
                 'Chef AI is thinking of a recipe...',
-                style: TextStyle(fontSize: 13, color: Color(0xFFA21CAF)),
+                style: TextStyle(fontSize: 13, color: AppColors.primary.withValues(alpha: 0.8)),
               ),
             )
           else if (_errorMessage.isNotEmpty)
@@ -135,7 +136,7 @@ class _AIRecipeWidgetState extends State<AIRecipeWidget> {
               style: const TextStyle(
                 fontSize: 13,
                 height: 1.4,
-                color: Color(0xFF4A044E),
+                color: AppColors.textDark,
               ),
             ),
         ],

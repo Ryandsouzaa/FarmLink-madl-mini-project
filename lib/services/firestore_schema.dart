@@ -17,6 +17,7 @@ class FirestoreSchema {
   static const String farmerProfiles = 'farmerProfiles';
   static const String farmerSupport = 'farmerSupport';
   static const String farmerSupportActions = 'farmerSupportActions';
+  static const String farmerSupportTickets = 'farmerSupportTickets';
 }
 
 class FirestoreSubcollections {

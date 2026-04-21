@@ -182,28 +182,8 @@ class _FarmerAddProductScreenState extends State<FarmerAddProductScreen> {
   }
 
   Future<String> _uploadImage(Uint8List bytes) async {
-    if (AppEnvironment.useFirebaseAuth) {
-      // Use Firebase Storage when actual backend is configured
-      final String uid = FirebaseAuth.instance.currentUser?.uid ?? 'unknown_user';
-      final String fileName = '${DateTime.now().millisecondsSinceEpoch}_listing.jpg';
-      final Reference storageRef = FirebaseStorage.instance
-          .ref()
-          .child('listings/$uid/$fileName');
-
-      final UploadTask uploadTask = storageRef.putData(
-        bytes,
-        SettableMetadata(contentType: 'image/jpeg'),
-      );
-      
-      final TaskSnapshot snapshot = await uploadTask;
-      final String downloadUrl = await snapshot.ref.getDownloadURL();
-      return downloadUrl;
-    }
-
-    final String cloudName =
-        'dwliqvb4o'; // Replace with a valid Cloudinary cloud name if 'demo' fails.
-    final String uploadPreset =
-        'ryan1234'; // Replace with your public upload preset if needed.
+    final String cloudName = 'dwliqvb4o';
+    final String uploadPreset = 'ryan1234';
 
     final Uri url = Uri.parse(
       'https://api.cloudinary.com/v1_1/$cloudName/image/upload',

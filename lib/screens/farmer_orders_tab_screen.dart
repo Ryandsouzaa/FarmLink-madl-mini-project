@@ -150,57 +150,60 @@ class _FarmerOrdersTabScreenState extends State<FarmerOrdersTabScreen> {
             else
               ..._controller.orders.map((FarmerOrder order) {
                 final _StatusUi statusUi = _statusUi(order.status);
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.inputBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Text(
-                            order.buyerName,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
+                return InkWell(
+                  onTap: () => _openOrderDetail(context, order),
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.inputBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              order.buyerName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textDark,
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          FarmerTag(
-                            label: statusUi.label,
-                            background: statusUi.background,
-                            foreground: statusUi.foreground,
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'Order ${order.orderCode}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textGrey,
+                            const Spacer(),
+                            FarmerTag(
+                              label: statusUi.label,
+                              background: statusUi.background,
+                              foreground: statusUi.foreground,
+                            ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      _InfoRow(
-                        label: 'Quantity:',
-                        value: '${order.quantityKg} kg',
-                      ),
-                      const SizedBox(height: 3),
-                      _InfoRow(
-                        label: 'Total Price:',
-                        value: 'RS ${order.totalPrice.toStringAsFixed(0)}',
-                      ),
-                      const SizedBox(height: 3),
-                      _InfoRow(label: 'Ordered on:', value: order.orderedOn),
-                      const SizedBox(height: 10),
-                      _buildOrderActions(context, order),
-                    ],
+                        Text(
+                          'Order ${order.orderCode}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _InfoRow(
+                          label: 'Quantity:',
+                          value: '${order.quantityKg} kg',
+                        ),
+                        const SizedBox(height: 3),
+                        _InfoRow(
+                          label: 'Total Price:',
+                          value: 'RS ${order.totalPrice.toStringAsFixed(0)}',
+                        ),
+                        const SizedBox(height: 3),
+                        _InfoRow(label: 'Ordered on:', value: order.orderedOn),
+                        const SizedBox(height: 10),
+                        _buildOrderActions(context, order),
+                      ],
+                    ),
                   ),
                 );
               }),

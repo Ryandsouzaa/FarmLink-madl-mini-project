@@ -125,7 +125,16 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                     ),
                                   ),
                                   leftTitles: AxisTitles(
-                                    sideTitles: SideTitles(showTitles: false),
+                                    sideTitles: SideTitles(
+                                      showTitles: true,
+                                      reservedSize: 40,
+                                      getTitlesWidget: (double value, TitleMeta meta) {
+                                        return Text(
+                                          value.toInt().toString(),
+                                          style: const TextStyle(fontSize: 10, color: AppColors.textGrey),
+                                        );
+                                      },
+                                    ),
                                   ),
                                   topTitles: AxisTitles(
                                     sideTitles: SideTitles(showTitles: false),
@@ -135,6 +144,18 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                   ),
                                 ),
                                 borderData: FlBorderData(show: false),
+                                lineTouchData: LineTouchData(
+                                  touchTooltipData: LineTouchTooltipData(
+                                    getTooltipItems: (List<LineBarSpot> touchedSpots) {
+                                      return touchedSpots.map((LineBarSpot spot) {
+                                        return LineTooltipItem(
+                                          'RS ${spot.y.toStringAsFixed(0)}',
+                                          const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                        );
+                                      }).toList();
+                                    },
+                                  ),
+                                ),
                                 lineBarsData: <LineChartBarData>[
                                   LineChartBarData(
                                     spots: _controller.weeklySales.isEmpty
@@ -159,7 +180,7 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                     color: AppColors.primary,
                                     barWidth: 4,
                                     isStrokeCapRound: true,
-                                    dotData: FlDotData(show: false),
+                                    dotData: FlDotData(show: true),
                                     belowBarData: BarAreaData(
                                       show: true,
                                       color: AppColors.primary.withValues(
@@ -206,7 +227,15 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                                     ) *
                                                 1.2,
                                       barTouchData: BarTouchData(
-                                        enabled: false,
+                                        enabled: true,
+                                        touchTooltipData: BarTouchTooltipData(
+                                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                                            return BarTooltipItem(
+                                              '${rod.toY.toInt()} kg',
+                                              const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                            );
+                                          },
+                                        ),
                                       ),
                                       titlesData: FlTitlesData(
                                         show: true,
@@ -251,7 +280,14 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                         ),
                                         leftTitles: AxisTitles(
                                           sideTitles: SideTitles(
-                                            showTitles: false,
+                                            showTitles: true,
+                                            reservedSize: 30,
+                                            getTitlesWidget: (double value, TitleMeta meta) {
+                                              return Text(
+                                                value.toInt().toString(),
+                                                style: const TextStyle(fontSize: 10, color: AppColors.textGrey),
+                                              );
+                                            },
                                           ),
                                         ),
                                         topTitles: AxisTitles(

@@ -45,7 +45,9 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.low,
         ),
-      );
+      ).timeout(const Duration(seconds: 5), onTimeout: () {
+        throw Exception('Location request timed out');
+      });
 
       final String apiKey = AppEnvironment.geminiApiKey;
       if (apiKey.isEmpty) {

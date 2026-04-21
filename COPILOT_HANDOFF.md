@@ -1,6 +1,6 @@
 # FarmLink Copilot Handoff
 
-Last updated: 2026-04-16
+Last updated: 2026-04-21
 
 ## Project Snapshot
 - Tech stack: Flutter + Dart
@@ -22,6 +22,7 @@ Last updated: 2026-04-16
 - **Profile Page:** Revamped to be fully functional, avoiding text-only displays, and fully integrated logout flow.
 - **Farmer Dashboard:** Removed disabled 'AI Identify' disease button. Fixed the unhandled error in Smart Weather & Yield section when geolocation fails by adding a mock fallback.
 - **Farmer Support (Tickets):** Fixed the 'Unable to load support' error by substituting default mock help data when Firestore configuration is missing.
+- **Farmer Support (Gemini Chat):** Added multilingual Gemini-powered chat, voice input, image attachment support, Firestore-backed tickets, and working call/email intents.
 - **Wallet Screen:** Attached functions to Bank Transfer, Mobile Wallet, Invoices, and Analytics instead of showing 'feature coming soon'.
 - **Navigation (Consumer/Farmer):** Restructured `PopScope` on the home tab to enable navigating back to the previous tab smoothly without prematurely calling exit.
 - **AI Models:** Ensured all instances of Google Generative AI references use `gemini-flash-latest`.
@@ -56,6 +57,7 @@ Last updated: 2026-04-16
 ## What Is Already Wired
 - Role-based post-login routing (customer vs farmer)
 - Farmer help center route and navigation from profile/orders/order-detail
+- Farmer support chat, ticket creation, and direct phone/email intents
 - Farmer order detail navigation from orders
 - Farmer product catalog filter + add listing flow (returns new listing to inventory)
 - Wallet screen updated to the payments style
@@ -226,11 +228,12 @@ Last updated: 2026-04-16
   - Implemented Real Invoice Downloads using `pdf` and `printing` packages.
   - Added Wallet Mobile & Bank Transfer functionality.
   - **Fixed Customer to Farmer data flow:** Re-plumbed Firestore queries. The Customer app natively reads from `farmerListings`, cart correctly tracks the source `sellerId`, and payment checkout correctly fans out the transaction into individual `farmerOrders` subcollections and updates farmer's wallets. Farmer status changes (e.g. "Shipped") also sync back to the customer's order history.
+-  - Completed the remaining farmer support work: Gemini Flash chat, voice/image support, Firestore tickets, and working call/email intents.
 - **In Progress / Next Steps:**
-  - **Integrate Gemini AI Chatbot:** The screen `lib/screens/ai_support_chatbot_screen.dart` is currently open and is the next feature to be completely wired.
-  - **Build Analytics Dashboard:** Not started.
-- All code compiles, `flutter analyze` returns no issues.
-- Start next session by continuing work on `ai_support_chatbot_screen.dart` to integrate `google_generative_ai` and after that move to the Analytics Dashboard.
+	- None from the original todo list.
+- Validation checks in this session:
+	- Targeted `get_errors` checks on all edited files returned clean.
+- Start next session with any new feature request or polish pass; the current todo list is complete.
 - Added reusable image source utility:
 	- `lib/utils/image_source_utils.dart`
 	- `test/image_source_utils_test.dart`

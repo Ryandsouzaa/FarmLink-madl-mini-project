@@ -106,13 +106,17 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
       child: Scaffold(
         body: Container(
           decoration: appBackground,
-          child: SafeArea(
-            child: Column(
-              children: <Widget>[
-                Expanded(
+          child: Column(
+            children: <Widget>[
+              Expanded(
+                child: SafeArea(
+                  bottom: false,
                   child: IndexedStack(index: _currentIndex, children: tabs),
                 ),
-                FarmerBottomNavigation(
+              ),
+              SafeArea(
+                top: false,
+                child: FarmerBottomNavigation(
                   currentIndex: _currentIndex,
                   onTap: (int index) {
                     if (_currentIndex != index) {
@@ -126,8 +130,8 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
                     }
                   },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

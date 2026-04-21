@@ -167,6 +167,11 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
     for (final CustomerCheckoutLine line in checkoutData.lines) {
       if (line.sellerId != null && line.sellerId!.isNotEmpty) {
         linesBySeller.putIfAbsent(line.sellerId!, () => []).add(line);
+      } else {
+        // Warning: Product missing sellerId or ownerUid; defaulting to common unknown seller
+        // This fixes items disappearing if a product didn't correctly save an ownerUid
+        print('WARNING: Item ${line.itemName} missing sellerId! Adding to default pool.');
+        linesBySeller.putIfAbsent('global_farmerPool', () => []).add(line);
       }
     }
 

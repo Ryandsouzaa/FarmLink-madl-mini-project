@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/customer_cart.dart';
 import '../services/customer_cart_service_factory.dart';
@@ -191,15 +192,28 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                               const SizedBox(height: 8),
                               OutlinedButton.icon(
-                                onPressed: () {
-                                  // Mock open map selection
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Opening map view to select location...',
-                                      ),
-                                    ),
-                                  );
+                                onPressed: () async {
+                                  final address = _controller.deliveryAddress;
+                                  final query = address.trim().isEmpty 
+                                      ? '' 
+                                      : 'api=1&query=${Uri.encodeComponent(address)}';
+                                  final uri = Uri.parse('https://www.google.com/maps/search/?$query');
+                                  
+                                  try {
+                                    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(content: Text('Could not open map. No supported app found.')),
+                                        );
+                                      }
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Could not open map. No supported app found.')),
+                                      );
+                                    }
+                                  }
                                 },
                                 icon: const Icon(Icons.map),
                                 label: const Text('View on Map'),

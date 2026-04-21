@@ -49,7 +49,7 @@ class FarmerDashboardController extends ChangeNotifier {
         _ordersService.fetchOrders(),
         _ordersService.fetchConversations(),
         _walletService.fetchSummary(),
-        _inventoryService.fetchListings(),
+        _inventoryService.fetchGlobalMarketListings(),
       ]);
 
       final List<FarmerOrder> orders = result[0] as List<FarmerOrder>;
