@@ -35,8 +35,15 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
 
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in ordersSnapshot.docs) {
         final Map<String, dynamic> data = doc.data();
-        final String statusStr = FirestoreServiceUtils.asString(data['status']) ?? 'pending';
-        final double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+        final String statusStr = (FirestoreServiceUtils.asString(data['status']) ?? 'pending').toLowerCase();
+        
+        double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+        if (amount == 0) {
+          final double subtotal = FirestoreServiceUtils.asDouble(data['subtotalAmount']) ?? 0;
+          final double delivery = FirestoreServiceUtils.asDouble(data['deliveryFee']) ?? 0;
+          final double discount = FirestoreServiceUtils.asDouble(data['discount']) ?? 0;
+          amount = FirestoreServiceUtils.asDouble(data['totalAmount']) ?? (subtotal + delivery - discount);
+        }
 
         if (statusStr == 'shipped' || statusStr == 'delivered') {
           earnings += amount;
@@ -44,7 +51,9 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
           pending += amount;
         }
       }
+    } catch (_) {}
 
+    try {
       final QuerySnapshot<Map<String, dynamic>> txSnapshot = await _transactionsRef(uid).get();
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in txSnapshot.docs) {
         final Map<String, dynamic> data = doc.data();
@@ -84,7 +93,9 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
           timeLabel: FirestoreServiceUtils.asString(data['timeLabel']) ?? '',
         ));
       }
+    } catch (_) {}
 
+    try {
       final QuerySnapshot<Map<String, dynamic>> ordersSnapshot = await _firestore
           .collection(FirestoreSchema.farmerOrders)
           .doc(uid)
@@ -93,8 +104,16 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
 
       for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in ordersSnapshot.docs) {
         final Map<String, dynamic> data = doc.data();
-        final String statusStr = FirestoreServiceUtils.asString(data['status']) ?? 'pending';
-        final double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+        final String statusStr = (FirestoreServiceUtils.asString(data['status']) ?? 'pending').toLowerCase();
+        
+        double amount = FirestoreServiceUtils.asDouble(data['totalPrice']) ?? 0;
+        if (amount == 0) {
+          final double subtotal = FirestoreServiceUtils.asDouble(data['subtotalAmount']) ?? 0;
+          final double delivery = FirestoreServiceUtils.asDouble(data['deliveryFee']) ?? 0;
+          final double discount = FirestoreServiceUtils.asDouble(data['discount']) ?? 0;
+          amount = FirestoreServiceUtils.asDouble(data['totalAmount']) ?? (subtotal + delivery - discount);
+        }
+        
         final String orderCode = FirestoreServiceUtils.asString(data['orderCode']) ?? doc.id;
         final String orderedOn = FirestoreServiceUtils.asString(data['orderedOn']) ?? '';
 
@@ -115,7 +134,7 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
   }
 
   @override
-  Future<void> requestWithdrawal() async {
+  Future<void> requestWithdrawal(double amount) async {
     final String uid = FirestoreServiceUtils.currentUid;
     final DocumentReference<Map<String, dynamic>> transactionRef =
         _transactionsRef(
@@ -124,19 +143,38 @@ class FirestoreFarmerWalletService implements FarmerWalletService {
 
     final FarmerWalletSummary summary = await fetchSummary();
 
-    if (summary.totalEarnings <= 0) {
-      throw StateError('No cleared balance available for withdrawal.');
+    if (summary.totalEarnings < amount) {
+      throw StateError('Insufficient cleared balance available for withdrawal.');
     }
-
-    final double withdrawalAmount = summary.totalEarnings;
 
     await transactionRef.set(<String, dynamic>{
       'id': transactionRef.id,
       'type': FarmerWalletTransactionType.withdrawal.name,
       'title': 'Withdrawal',
       'subtitle': 'To bank account',
-      'amount': withdrawalAmount,
+      'amount': amount,
       'timeLabel': FirestoreServiceUtils.dateLabelFrom(DateTime.now()),
+      FirestoreFields.createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+
+  @override
+  Future<void> debugAddFunds(double amount) async {
+    final String uid = FirestoreServiceUtils.currentUid;
+    final String orderId = 'ORD-DEBUG-${DateTime.now().millisecondsSinceEpoch}';
+    
+    final DocumentReference<Map<String, dynamic>> orderRef = _firestore
+        .collection(FirestoreSchema.farmerOrders)
+        .doc(uid)
+        .collection(FirestoreSubcollections.orders)
+        .doc(orderId);
+
+    await orderRef.set(<String, dynamic>{
+      'orderCode': orderId,
+      'buyerName': 'Test Customer',
+      'totalPrice': amount,
+      'status': 'shipped',
+      'orderedOn': FirestoreServiceUtils.dateLabelFrom(DateTime.now()),
       FirestoreFields.createdAt: FieldValue.serverTimestamp(),
     });
   }

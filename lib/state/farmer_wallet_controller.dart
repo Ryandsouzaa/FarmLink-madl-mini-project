@@ -41,13 +41,13 @@ class FarmerWalletController extends ChangeNotifier {
     }
   }
 
-  Future<bool> requestWithdrawal() async {
+  Future<bool> requestWithdrawal(double amount) async {
     _isWithdrawing = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await _walletService.requestWithdrawal();
+      await _walletService.requestWithdrawal(amount);
       final FarmerWalletSummary summary = await _walletService.fetchSummary();
       final List<FarmerWalletTransaction> transactions = await _walletService
           .fetchTransactions();
@@ -59,6 +59,18 @@ class FarmerWalletController extends ChangeNotifier {
       return false;
     } finally {
       _isWithdrawing = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> debugAddFunds(double amount) async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _walletService.debugAddFunds(amount);
+      await loadWallet();
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }

@@ -5,5 +5,7 @@ abstract class FarmerWalletService {
 
   Future<List<FarmerWalletTransaction>> fetchTransactions();
 
-  Future<void> requestWithdrawal();
+  Future<void> requestWithdrawal(double amount);
+
+  Future<void> debugAddFunds(double amount);
 }

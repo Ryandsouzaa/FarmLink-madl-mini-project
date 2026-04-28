@@ -383,8 +383,15 @@ class _FarmerOrdersTabScreenState extends State<FarmerOrdersTabScreen> {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) =>
-            FarmerOrderDetailScreen(detail: _detailFromOrder(order)),
+        builder: (_) => FarmerOrderDetailScreen(
+          detail: _detailFromOrder(order),
+          onUpdateStatus: (FarmerOrderStatus newStatus) async {
+            await _updateOrderStatus(order: order, status: newStatus);
+            if (context.mounted) {
+              Navigator.pop(context);
+            }
+          },
+        ),
       ),
     );
   }
@@ -398,6 +405,7 @@ class _FarmerOrdersTabScreenState extends State<FarmerOrdersTabScreen> {
 
     return FarmerOrderDetailData(
       orderCode: order.orderCode,
+      status: order.status,
       deliveredOn: order.deliveredOn?.trim().isNotEmpty == true
           ? order.deliveredOn!
           : order.orderedOn,

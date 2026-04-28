@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../screens/login_home_screen.dart';
 import '../state/auth_controller.dart';
+import '../state/notification_controller.dart';
 import '../theme/app_theme.dart';
 
 class CustomerAppHeader extends StatelessWidget {
@@ -47,6 +48,44 @@ class CustomerAppHeader extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        Consumer<NotificationController>(
+          builder: (context, controller, child) {
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/notifications');
+                  },
+                  icon: const Icon(Icons.notifications_none, size: 18, color: AppColors.textDark),
+                  constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
+                  padding: EdgeInsets.zero,
+                  splashRadius: 18,
+                ),
+                if (controller.unreadCount > 0)
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        controller.unreadCount > 9 ? '9+' : '${controller.unreadCount}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         IconButton(
           onPressed: () {

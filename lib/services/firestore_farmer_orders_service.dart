@@ -159,6 +159,37 @@ class FirestoreFarmerOrdersService implements FarmerOrdersService {
         FirestoreFields.status: mappedCustomerStatus,
         FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      // Create a notification for the customer
+      String notifTitle = '';
+      String notifMessage = '';
+      String notifType = '';
+      if (status == FarmerOrderStatus.processing) {
+        notifTitle = 'Order Accepted';
+        notifMessage = 'Your order $rawOrderCode has been accepted and is now processing.';
+        notifType = 'order_accepted';
+      } else if (status == FarmerOrderStatus.rejected) {
+        notifTitle = 'Order Rejected';
+        notifMessage = 'Unfortunately, your order $rawOrderCode was rejected by the farmer.';
+        notifType = 'order_rejected';
+      }
+
+      if (notifTitle.isNotEmpty) {
+        final DocumentReference notificationRef = _firestore
+            .collection('userNotifications')
+            .doc(customerUid)
+            .collection('items')
+            .doc();
+
+        await notificationRef.set({
+          'title': notifTitle,
+          'message': notifMessage,
+          'type': notifType,
+          'relatedId': rawOrderCode,
+          'isRead': false,
+          FirestoreFields.createdAt: FieldValue.serverTimestamp(),
+        });
+      }
     }
 
     return FarmerOrder(

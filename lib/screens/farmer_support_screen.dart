@@ -18,6 +18,7 @@ import '../services/firestore_schema.dart';
 import '../services/firestore_service_utils.dart';
 import '../state/farmer_support_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/voice_ticket_sheet.dart';
 
 class FarmerSupportScreen extends StatefulWidget {
   const FarmerSupportScreen({super.key});
@@ -39,6 +40,8 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen>
 
   final ImagePicker _imagePicker = ImagePicker();
   final ScrollController _chatScrollController = ScrollController();
+
+  String _selectedLocale = 'en_US'; // 'en_US', 'hi_IN', 'mr_IN', 'te_IN'
 
   bool _isListening = false;
   bool _isSendingChat = false;
@@ -275,129 +278,174 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen>
   Widget _buildChatTab() {
     final String uid = FirestoreServiceUtils.currentUid;
 
-    return Column(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Row(
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return SizedBox(
+          height: constraints.maxHeight.floorToDouble(),
+          child: Column(
             children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Gemini Support Chat',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => _tabController.animateTo(2),
+                      child: const Text('Create Ticket'),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: _SupportStatusCard(
+                        title: 'Multilingual help',
+                        message: 'Ask in English, Hindi, or your preferred language. You can also attach voice or an image.',
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.inputBorder),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: _selectedLocale,
+                          icon: const Padding(
+                            padding: EdgeInsets.only(left: 4),
+                            child: Icon(Icons.language, size: 18, color: AppColors.primary),
+                          ),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textDark, fontWeight: FontWeight.w600),
+                          onChanged: (String? newValue) {
+                            if (newValue != null) {
+                              setState(() => _selectedLocale = newValue);
+                            }
+                          },
+                          items: const <DropdownMenuItem<String>>[
+                            DropdownMenuItem(value: 'en_US', child: Text('EN')),
+                            DropdownMenuItem(value: 'hi_IN', child: Text('HI')),
+                            DropdownMenuItem(value: 'mr_IN', child: Text('MR')),
+                            DropdownMenuItem(value: 'te_IN', child: Text('TE')),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
               Expanded(
-                child: Text(
-                  'Gemini Support Chat',
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
+                child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: FirebaseFirestore.instance
+                      .collection(FirestoreSchema.chatHistory)
+                      .where(FirestoreFields.uid, isEqualTo: uid)
+                      .snapshots(),
+                  builder: (
+                    BuildContext context,
+                    AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot,
+                  ) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          'Unable to load chat history.',
+                          style: const TextStyle(color: AppColors.textGrey),
+                        ),
+                      );
+                    }
+
+                    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs =
+                        snapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+
+                    if (snapshot.connectionState == ConnectionState.waiting && docs.isEmpty) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    docs.sort((a, b) {
+                      final tsA = a.data()[FirestoreFields.createdAt] as Timestamp?;
+                      final tsB = b.data()[FirestoreFields.createdAt] as Timestamp?;
+                      if (tsA == null && tsB == null) return 0;
+                      if (tsA == null) return -1;
+                      if (tsB == null) return 1;
+                      return tsA.compareTo(tsB);
+                    });
+
+                    if (docs.isEmpty) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 28),
+                          child: Text(
+                            'Start a chat with Gemini support. Attach voice or an image if needed.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: AppColors.textGrey),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.separated(
+                      controller: _chatScrollController,
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      itemBuilder: (BuildContext context, int index) {
+                        final Map<String, dynamic> data = docs[index].data();
+                        final bool isUser =
+                            FirestoreServiceUtils.asString(data['sender']) == 'user';
+                        return _ChatBubble(
+                          isUser: isUser,
+                          message: FirestoreServiceUtils.asString(data['text']) ?? '',
+                          attachmentUrl:
+                              FirestoreServiceUtils.asString(data['attachmentUrl']),
+                          timeLabel:
+                              FirestoreServiceUtils.asString(data['timeLabel']) ?? '',
+                        );
+                      },
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemCount: docs.length,
+                    );
+                  },
+                ),
+              ),
+              if (_chatAttachmentBytes != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: _AttachmentPreview(
+                    bytes: _chatAttachmentBytes!,
+                    label: _chatAttachmentName ?? 'Selected image',
+                    onRemove: _clearChatAttachment,
+                  ),
+                ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: _ChatComposer(
+                    controller: _chatController,
+                    isSending: _isSendingChat,
+                    isListening: _isListening,
+                    onSend: _sendChatMessage,
+                    onMicTap: _toggleVoiceInput,
+                    onAttachTap: _pickChatImage,
                   ),
                 ),
               ),
-              TextButton(
-                onPressed: () => _tabController.animateTo(2),
-                child: const Text('Create Ticket'),
-              ),
             ],
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _SupportStatusCard(
-            title: 'Multilingual help',
-            message:
-                'Ask in English, Hindi, or your preferred language. You can also attach voice or an image.',
-          ),
-        ),
-        const SizedBox(height: 10),
-        Expanded(
-          child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance
-                .collection(FirestoreSchema.chatHistory)
-                .where(FirestoreFields.uid, isEqualTo: uid)
-                .snapshots(),
-            builder: (
-              BuildContext context,
-              AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot,
-            ) {
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    'Unable to load chat history.',
-                    style: const TextStyle(color: AppColors.textGrey),
-                  ),
-                );
-              }
-
-              List<QueryDocumentSnapshot<Map<String, dynamic>>> docs =
-                  snapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-
-              if (snapshot.connectionState == ConnectionState.waiting && docs.isEmpty) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              docs.sort((a, b) {
-                final tsA = a.data()[FirestoreFields.createdAt] as Timestamp?;
-                final tsB = b.data()[FirestoreFields.createdAt] as Timestamp?;
-                if (tsA == null && tsB == null) return 0;
-                if (tsA == null) return -1;
-                if (tsB == null) return 1;
-                return tsA.compareTo(tsB);
-              });
-
-              if (docs.isEmpty) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 28),
-                    child: Text(
-                      'Start a chat with Gemini support. Attach voice or an image if needed.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textGrey),
-                    ),
-                  ),
-                );
-              }
-
-              return ListView.separated(
-                controller: _chatScrollController,
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                itemBuilder: (BuildContext context, int index) {
-                  final Map<String, dynamic> data = docs[index].data();
-                  final bool isUser =
-                      FirestoreServiceUtils.asString(data['sender']) == 'user';
-                  return _ChatBubble(
-                    isUser: isUser,
-                    message: FirestoreServiceUtils.asString(data['text']) ?? '',
-                    attachmentUrl:
-                        FirestoreServiceUtils.asString(data['attachmentUrl']),
-                    timeLabel:
-                        FirestoreServiceUtils.asString(data['timeLabel']) ?? '',
-                  );
-                },
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemCount: docs.length,
-              );
-            },
-          ),
-        ),
-        if (_chatAttachmentBytes != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: _AttachmentPreview(
-              bytes: _chatAttachmentBytes!,
-              label: _chatAttachmentName ?? 'Selected image',
-              onRemove: _clearChatAttachment,
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: _ChatComposer(
-            controller: _chatController,
-            isSending: _isSendingChat,
-            isListening: _isListening,
-            onSend: _sendChatMessage,
-            onMicTap: _toggleVoiceInput,
-            onAttachTap: _pickChatImage,
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -709,6 +757,71 @@ class _FarmerSupportScreenState extends State<FarmerSupportScreen>
   }
 
   Future<void> _showCreateTicketSheet() async {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text(
+                'How would you like to create a ticket?',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textDark,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFD1FAE5),
+                  child: Icon(Icons.mic, color: AppColors.primary),
+                ),
+                title: const Text('Voice Assistant', style: TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: const Text('Speak naturally to our AI to lodge your issue.'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showVoiceCreateTicketSheet();
+                },
+              ),
+              const Divider(),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFDBEAFE),
+                  child: Icon(Icons.edit_document, color: Color(0xFF2563EB)),
+                ),
+                title: const Text('Manual Form', style: TextStyle(fontWeight: FontWeight.bold)),
+                subtitle: const Text('Fill out a traditional form.'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showManualCreateTicketSheet();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showVoiceCreateTicketSheet() async {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return const VoiceTicketCreationSheet();
+      },
+    );
+  }
+
+  Future<void> _showManualCreateTicketSheet() async {
     final TextEditingController titleController = TextEditingController();
     final TextEditingController descriptionController = TextEditingController();
     String category = 'General';

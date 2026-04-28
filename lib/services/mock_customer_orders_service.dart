@@ -21,4 +21,25 @@ class MockCustomerOrdersService implements CustomerOrdersService {
       throw StateError('Order not found.');
     }
   }
+
+  @override
+  Future<void> submitRating({
+    required String orderId,
+    required int rating,
+    required String reviewText,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    final int index = _orders.indexWhere(
+      (CustomerOrder order) => order.orderId == orderId,
+    );
+    if (index == -1) {
+      throw StateError('Order not found.');
+    }
+
+    _orders[index] = _orders[index].copyWith(
+      rating: rating,
+      reviewText: reviewText,
+    );
+  }
 }

@@ -47,16 +47,15 @@ class MockFarmerWalletService implements FarmerWalletService {
   }
 
   @override
-  Future<void> requestWithdrawal() async {
+  Future<void> requestWithdrawal(double amount) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
-    if (_summary.pendingAmount <= 0) {
-      throw StateError('No pending balance available for withdrawal.');
+    if (_summary.totalEarnings < amount) {
+      throw StateError('Insufficient cleared balance available for withdrawal.');
     }
 
-    const double withdrawalAmount = 1200;
     _summary = _summary.copyWith(
-      pendingAmount: (_summary.pendingAmount - withdrawalAmount).clamp(
+      totalEarnings: (_summary.totalEarnings - amount).clamp(
         0,
         double.infinity,
       ),
@@ -69,7 +68,25 @@ class MockFarmerWalletService implements FarmerWalletService {
         type: FarmerWalletTransactionType.withdrawal,
         title: 'Withdrawal',
         subtitle: 'To Bank Account',
-        amount: withdrawalAmount,
+        amount: amount,
+        timeLabel: 'Now',
+      ),
+    );
+  }
+
+  @override
+  Future<void> debugAddFunds(double amount) async {
+    _summary = _summary.copyWith(
+      totalEarnings: _summary.totalEarnings + amount,
+    );
+    _transactions.insert(
+      0,
+      FarmerWalletTransaction(
+        id: 'ORD-DEBUG-${DateTime.now().millisecondsSinceEpoch}',
+        type: FarmerWalletTransactionType.paymentReceived,
+        title: 'Debug Order',
+        subtitle: 'Payment received',
+        amount: amount,
         timeLabel: 'Now',
       ),
     );

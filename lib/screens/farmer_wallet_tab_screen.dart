@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/farmer_wallet.dart';
@@ -93,35 +94,71 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
                             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                           ),
                           builder: (context) {
+                            final invoices = _controller.transactions
+                                .where((t) =>
+                                    t.type == FarmerWalletTransactionType.paymentReceived ||
+                                    t.type == FarmerWalletTransactionType.invoicePaid)
+                                .toList();
+
                             return Container(
                               padding: const EdgeInsets.all(20),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Recent Invoices', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                                  const Text('All Past Invoices', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                                   const SizedBox(height: 16),
-                                  if (_controller.transactions.isEmpty)
-                                    const Text('No invoices available yet.', style: TextStyle(color: AppColors.textGrey))
+                                  if (invoices.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 20),
+                                      child: Text('No invoices available yet.', style: TextStyle(color: AppColors.textGrey)),
+                                    )
                                   else
-                                    ..._controller.transactions
-                                        .where((t) => t.type == FarmerWalletTransactionType.paymentReceived)
-                                        .take(5)
-                                        .map((t) => ListTile(
-                                              leading: const Icon(Icons.description, color: AppColors.primary),
-                                              title: Text('INV-${t.id.hashCode.abs().toString().substring(0, 5)}'),
-                                              subtitle: Text('Generated: ${t.timeLabel}'),
-                                              trailing: Text('RS ${t.amount.toStringAsFixed(0)}', style: const TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold)),
-                                              onTap: () {
-                                                Navigator.pop(context);
-                                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Downloading Invoice...')));
-                                              },
-                                            )),
+                                    Flexible(
+                                      child: ListView.builder(
+                                        shrinkWrap: true,
+                                        itemCount: invoices.length,
+                                        itemBuilder: (context, index) {
+                                          final t = invoices[index];
+                                          return ListTile(
+                                            contentPadding: EdgeInsets.zero,
+                                            leading: Container(
+                                              padding: const EdgeInsets.all(8),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFFFEDD5),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: const Icon(Icons.description, color: Color(0xFFEA580C)),
+                                            ),
+                                            title: Text(
+                                              t.title.contains('INV') || t.title.contains('Order')
+                                                  ? t.title
+                                                  : 'INV-${t.id.hashCode.abs().toString().substring(0, 5)}',
+                                              style: const TextStyle(fontWeight: FontWeight.w600),
+                                            ),
+                                            subtitle: Text('Generated: ${t.timeLabel}', style: const TextStyle(fontSize: 12)),
+                                            trailing: Text(
+                                              'RS ${t.amount.toStringAsFixed(0)}',
+                                              style: const TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold, fontSize: 14),
+                                            ),
+                                            onTap: () {
+                                              Navigator.pop(context);
+                                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Downloading Invoice...')));
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    ),
                                   const SizedBox(height: 20),
                                   SizedBox(
                                     width: double.infinity,
                                     child: ElevatedButton(
                                       onPressed: () => Navigator.pop(context),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        foregroundColor: AppColors.white,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                      ),
                                       child: const Text('Close'),
                                     ),
                                   ),
@@ -212,7 +249,7 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
           ),
           const SizedBox(height: 10),
           SizedBox(
-            width: 128,
+            width: 140,
             height: 38,
             child: ElevatedButton.icon(
               onPressed: (_controller.isWithdrawing || _controller.isLoading)
@@ -295,7 +332,9 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
   }
 
   Future<void> _requestWithdrawal() async {
-    final String? method = await showDialog<String>(
+    final TextEditingController amountController = TextEditingController();
+
+    final dynamic result = await showDialog<dynamic>(
       context: context,
       builder: (BuildContext ctx) {
         return AlertDialog(
@@ -303,13 +342,23 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              TextField(
+                controller: amountController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Amount to Withdraw (RS)',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.attach_money),
+                ),
+              ),
+              const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(
                   Icons.phone_android,
                   color: AppColors.primary,
                 ),
                 title: const Text('Mobile Wallet (M-Pesa/M-Paisa)'),
-                onTap: () => Navigator.pop(ctx, 'mobile'),
+                onTap: () => Navigator.pop(ctx, <String, dynamic>{'method': 'mobile', 'amount': amountController.text}),
               ),
               ListTile(
                 leading: const Icon(
@@ -317,7 +366,7 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
                   color: AppColors.primary,
                 ),
                 title: const Text('Direct Bank Transfer'),
-                onTap: () => Navigator.pop(ctx, 'bank'),
+                onTap: () => Navigator.pop(ctx, <String, dynamic>{'method': 'bank', 'amount': amountController.text}),
               ),
             ],
           ),
@@ -325,11 +374,19 @@ class _FarmerWalletTabScreenState extends State<FarmerWalletTabScreen> {
       },
     );
 
-    if (method == null) {
+    if (result == null || result is! Map<String, dynamic>) {
       return;
     }
 
-    final bool success = await _controller.requestWithdrawal();
+    final double? amount = double.tryParse(result['amount'].toString());
+    if (amount == null || amount <= 0) {
+      _showErrorSnackBar('Please enter a valid amount.');
+      return;
+    }
+
+    final String method = result['method'] as String;
+
+    final bool success = await _controller.requestWithdrawal(amount);
 
     if (!mounted) {
       return;

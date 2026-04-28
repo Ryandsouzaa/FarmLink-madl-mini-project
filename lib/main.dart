@@ -13,6 +13,7 @@ import 'screens/farmer_analytics_screen.dart';
 import 'screens/farmer_support_screen.dart';
 import 'screens/login_home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'screens/payment_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/reset_password_screen.dart';
@@ -22,7 +23,9 @@ import 'services/firebase_auth_service.dart';
 import 'services/mock_auth_service.dart';
 import 'services/remote_auth_service.dart';
 import 'services/unavailable_auth_service.dart';
+import 'services/notification_service_factory.dart';
 import 'state/auth_controller.dart';
+import 'state/notification_controller.dart';
 import 'theme/app_theme.dart';
 import 'services/backend_mode.dart';
 import 'services/firestore_seeder.dart';
@@ -101,8 +104,17 @@ class FarmLinkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final AuthService resolvedAuthService = authService ?? _buildAuthService();
 
-    return ChangeNotifierProvider<AuthController>(
-      create: (_) => AuthController(authService: resolvedAuthService),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<AuthController>(
+          create: (_) => AuthController(authService: resolvedAuthService),
+        ),
+        ChangeNotifierProvider<NotificationController>(
+          create: (_) => NotificationController(
+            notificationService: buildNotificationService(),
+          )..loadNotifications(),
+        ),
+      ],
       child: MaterialApp(
         title: 'FarmLink',
         debugShowCheckedModeBanner: false,
@@ -130,6 +142,7 @@ class FarmLinkApp extends StatelessWidget {
               const FarmerAddProductScreen(),
           CartScreen.routeName: (_) => const CartScreen(),
           PaymentScreen.routeName: (_) => const PaymentScreen(),
+          NotificationsScreen.routeName: (_) => const NotificationsScreen(),
         },
       ),
     );

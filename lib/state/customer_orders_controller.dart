@@ -76,6 +76,39 @@ class CustomerOrdersController extends ChangeNotifier {
     }
   }
 
+  Future<bool> submitRating({
+    required CustomerOrder order,
+    required int rating,
+    required String reviewText,
+  }) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _ordersService.submitRating(
+        orderId: order.orderId,
+        rating: rating,
+        reviewText: reviewText,
+      );
+      
+      // Update local state
+      final int index = _orders.indexWhere((o) => o.orderId == order.orderId);
+      if (index != -1) {
+        _orders[index] = _orders[index].copyWith(
+          rating: rating,
+          reviewText: reviewText,
+        );
+      }
+      
+      return true;
+    } catch (error) {
+      _errorMessage = _mapError(error);
+      return false;
+    } finally {
+      notifyListeners();
+    }
+  }
+
   bool _matchesFilter(CustomerOrder order) {
     switch (_selectedFilter) {
       case CustomerOrdersFilter.allOrders:

@@ -183,8 +183,13 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                     dotData: FlDotData(show: true),
                                     belowBarData: BarAreaData(
                                       show: true,
-                                      color: AppColors.primary.withValues(
-                                        alpha: 0.2,
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.primary.withValues(alpha: 0.4),
+                                          Colors.transparent,
+                                        ],
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
                                       ),
                                     ),
                                   ),
@@ -316,10 +321,13 @@ class _FarmerAnalyticsScreenState extends State<FarmerAnalyticsScreen> {
                                                     .topCrops[i]
                                                     .quantitySold
                                                     .toDouble(),
-                                                color: const Color(0xFF2563EB),
-                                                width: 16,
-                                                borderRadius:
-                                                    BorderRadius.circular(4),
+                                                gradient: const LinearGradient(
+                                                  colors: [Color(0xFF60A5FA), Color(0xFF2563EB)],
+                                                  begin: Alignment.bottomCenter,
+                                                  end: Alignment.topCenter,
+                                                ),
+                                                width: 18,
+                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
                                               ),
                                             ],
                                           ),

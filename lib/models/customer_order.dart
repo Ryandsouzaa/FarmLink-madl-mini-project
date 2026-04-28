@@ -44,6 +44,8 @@ class CustomerOrder {
     this.location,
     this.imageUrl,
     this.itemsText,
+    this.rating,
+    this.reviewText,
   });
 
   final String orderId;
@@ -56,4 +58,36 @@ class CustomerOrder {
   final String? location;
   final String? imageUrl;
   final String? itemsText;
+  final int? rating;
+  final String? reviewText;
+
+  CustomerOrder copyWith({
+    String? orderId,
+    String? dateLabel,
+    double? totalAmount,
+    CustomerOrderStatus? status,
+    bool? isRecent,
+    String? itemName,
+    String? quantityText,
+    String? location,
+    String? imageUrl,
+    String? itemsText,
+    int? rating,
+    String? reviewText,
+  }) {
+    return CustomerOrder(
+      orderId: orderId ?? this.orderId,
+      dateLabel: dateLabel ?? this.dateLabel,
+      totalAmount: totalAmount ?? this.totalAmount,
+      status: status ?? this.status,
+      isRecent: isRecent ?? this.isRecent,
+      itemName: itemName ?? this.itemName,
+      quantityText: quantityText ?? this.quantityText,
+      location: location ?? this.location,
+      imageUrl: imageUrl ?? this.imageUrl,
+      itemsText: itemsText ?? this.itemsText,
+      rating: rating ?? this.rating,
+      reviewText: reviewText ?? this.reviewText,
+    );
+  }
 }

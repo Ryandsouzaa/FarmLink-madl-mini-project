@@ -54,7 +54,7 @@ class _LocalAnalyticsInsightWidgetState
       final String sales = widget.weeklySales.map((s) => s.sales.toString()).join(', ');
 
       final prompt =
-          'You are an expert farm sales analyst. Review these last 7 days of sales: [$sales], and top crops: [$top]. Provide a 2-sentence highly actionable business advice for the farmer. Respond STRICTLY in $_selectedLanguage language.';
+          'You are an expert farm sales analyst. Review these last 7 days of sales: [$sales], and top crops: [$top]. Provide your response in exactly 3 short sections using plain text (no markdown): \n1. Sales Trend Analysis\n2. Crop Performance\n3. Profit Suggestions\nMake each section concise. Respond STRICTLY in $_selectedLanguage language.';
 
       final response = await model.generateContent([Content.text(prompt)]);
 

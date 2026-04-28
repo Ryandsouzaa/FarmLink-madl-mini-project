@@ -1,16 +1,32 @@
 import 'package:flutter/material.dart';
 
+import '../models/farmer_order.dart';
 import '../theme/app_theme.dart';
 import '../utils/invoice_generator.dart';
 import 'farmer_support_screen.dart';
 
-class FarmerOrderDetailScreen extends StatelessWidget {
-  const FarmerOrderDetailScreen({super.key, required this.detail});
+class FarmerOrderDetailScreen extends StatefulWidget {
+  const FarmerOrderDetailScreen({
+    super.key,
+    required this.detail,
+    this.onUpdateStatus,
+  });
 
   final FarmerOrderDetailData detail;
+  final void Function(FarmerOrderStatus)? onUpdateStatus;
+
+  @override
+  State<FarmerOrderDetailScreen> createState() => _FarmerOrderDetailScreenState();
+}
+
+class _FarmerOrderDetailScreenState extends State<FarmerOrderDetailScreen> {
+  bool _isUpdating = false;
 
   @override
   Widget build(BuildContext context) {
+    final bool canDownloadInvoice = widget.detail.status != FarmerOrderStatus.pending && 
+                                    widget.detail.status != FarmerOrderStatus.rejected;
+
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -22,7 +38,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
         ),
         titleSpacing: 0,
         title: Text(
-          'Order ${detail.orderCode}',
+          'Order ${widget.detail.orderCode}',
           style: const TextStyle(
             color: AppColors.textDark,
             fontSize: 20,
@@ -30,12 +46,13 @@ class FarmerOrderDetailScreen extends StatelessWidget {
           ),
         ),
         actions: <Widget>[
-          IconButton(
-            onPressed: () {
-              InvoiceGenerator.generateAndPrintInvoice(detail);
-            },
-            icon: const Icon(Icons.download, color: Color(0xFF2563EB)),
-          ),
+          if (canDownloadInvoice)
+            IconButton(
+              onPressed: () {
+                InvoiceGenerator.generateAndPrintInvoice(widget.detail);
+              },
+              icon: const Icon(Icons.download, color: Color(0xFF2563EB)),
+            ),
         ],
       ),
       body: Container(
@@ -74,7 +91,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Delivered on ${detail.deliveredOn}',
+                        'Delivered on ${widget.detail.deliveredOn}',
                         style: const TextStyle(
                           fontSize: 13,
                           color: AppColors.textGrey,
@@ -87,7 +104,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                 _Section(
                   title: 'Delivery Address',
                   child: Text(
-                    detail.deliveryAddress,
+                    widget.detail.deliveryAddress,
                     style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textDark,
@@ -98,7 +115,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                 _Section(
                   title: 'Order Items',
                   child: Column(
-                    children: detail.items.map((final FarmerOrderItem item) {
+                    children: widget.detail.items.map((final FarmerOrderItem item) {
                       return Column(
                         children: <Widget>[
                           Row(
@@ -180,7 +197,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              detail.paymentMethod,
+                              widget.detail.paymentMethod,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -188,7 +205,7 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              detail.paymentRef,
+                              widget.detail.paymentRef,
                               style: const TextStyle(
                                 fontSize: 13,
                                 color: AppColors.textGrey,
@@ -206,48 +223,109 @@ class FarmerOrderDetailScreen extends StatelessWidget {
                     children: <Widget>[
                       _AmountLine(
                         label: 'Subtotal',
-                        value: detail.subtotalText,
+                        value: widget.detail.subtotalText,
                       ),
                       const SizedBox(height: 6),
                       _AmountLine(
                         label: 'Delivery Fee',
-                        value: detail.deliveryFeeText,
+                        value: widget.detail.deliveryFeeText,
                       ),
                       const SizedBox(height: 6),
                       _AmountLine(
                         label: 'Discount',
-                        value: detail.discountText,
+                        value: widget.detail.discountText,
                         valueColor: AppColors.primary,
                       ),
                       const Divider(height: 18, color: AppColors.inputBorder),
                       _AmountLine(
                         label: 'Total',
-                        value: detail.totalText,
+                        value: widget.detail.totalText,
                         bold: true,
                       ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        InvoiceGenerator.generateAndPrintInvoice(detail);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                if (widget.detail.status == FarmerOrderStatus.pending)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: SizedBox(
+                            height: 46,
+                            child: ElevatedButton(
+                              onPressed: _isUpdating ? null : () => _updateStatus(FarmerOrderStatus.processing),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: AppColors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: Text(_isUpdating ? 'Updating...' : 'Accept Order'),
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: SizedBox(
+                            height: 46,
+                            child: OutlinedButton(
+                              onPressed: _isUpdating ? null : () => _confirmReject(),
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Color(0xFFEF4444)),
+                                foregroundColor: const Color(0xFFEF4444),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: const Text('Reject Order'),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (widget.detail.status == FarmerOrderStatus.processing)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton(
+                        onPressed: _isUpdating ? null : () => _updateStatus(FarmerOrderStatus.shipped),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text(_isUpdating ? 'Updating...' : 'Mark as Delivered'),
                       ),
-                      child: const Text('Download Invoice'),
+                    ),
+                  )
+                else if (canDownloadInvoice)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          InvoiceGenerator.generateAndPrintInvoice(widget.detail);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: const Text('Download Invoice'),
+                      ),
                     ),
                   ),
-                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
                   child: SizedBox(
@@ -277,6 +355,45 @@ class FarmerOrderDetailScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _updateStatus(FarmerOrderStatus newStatus) async {
+    if (widget.onUpdateStatus == null) return;
+    setState(() => _isUpdating = true);
+    widget.onUpdateStatus!(newStatus);
+    // Note: State might not cleanly update in this dialog if unmounted,
+    // but the callback should ideally pop the screen or refresh.
+  }
+
+  Future<void> _confirmReject() async {
+    final bool? shouldReject = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Reject order?'),
+          content: Text('Mark order ${widget.detail.orderCode} as rejected?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text(
+                'Reject',
+                style: TextStyle(color: Color(0xFFDC2626)),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldReject != true || !mounted) {
+      return;
+    }
+
+    await _updateStatus(FarmerOrderStatus.rejected);
   }
 }
 
@@ -351,6 +468,7 @@ class _AmountLine extends StatelessWidget {
 class FarmerOrderDetailData {
   const FarmerOrderDetailData({
     required this.orderCode,
+    required this.status,
     required this.deliveredOn,
     required this.deliveryAddress,
     required this.items,
@@ -363,6 +481,7 @@ class FarmerOrderDetailData {
   });
 
   final String orderCode;
+  final FarmerOrderStatus status;
   final String deliveredOn;
   final String deliveryAddress;
   final List<FarmerOrderItem> items;

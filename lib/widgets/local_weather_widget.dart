@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../config/app_environment.dart';
+import '../theme/app_theme.dart';
 
 class LocalWeatherWidget extends StatefulWidget {
   const LocalWeatherWidget({super.key});
@@ -13,7 +14,7 @@ class LocalWeatherWidget extends StatefulWidget {
 
 class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
   bool _isLoading = true;
-  String _weatherInsight = "Loading local weather insights...";
+  List<String> _weatherInsights = ["Loading local weather insights..."];
   String _errorMessage = "";
 
   @override
@@ -52,8 +53,11 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
       final String apiKey = AppEnvironment.geminiApiKey;
       if (apiKey.isEmpty) {
         setState(() {
-          _weatherInsight =
-              "Clear skies today! Optimal conditions for harvesting.";
+          _weatherInsights = [
+            "Clear skies today (28°C).",
+            "Optimal conditions for harvesting.",
+            "Water levels are sufficient."
+          ];
           _isLoading = false;
         });
         return;
@@ -62,14 +66,22 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
       final model = GenerativeModel(model: 'gemini-flash-latest', apiKey: apiKey);
 
       final prompt =
-          'Act as a farmer weather and yield assistant. The farmer is at latitude ${position.latitude}, longitude ${position.longitude}. Give a 2-sentence weather forecast and crop action recommendation (e.g. "Heavy rain expected. Harvest ripe crops today."). Keep it short, practical, and highly relevant to farming.';
+          'Act as a farmer weather and yield assistant. The farmer is at latitude ${position.latitude}, longitude ${position.longitude}. Give exactly 3 short, practical, and highly relevant bullet points regarding weather forecast and crop action recommendation. Do not use markdown like * or #, just plain text. Separate each point with a newline character.';
 
       final response = await model.generateContent([Content.text(prompt)]);
 
       if (mounted) {
         setState(() {
-          _weatherInsight =
-              response.text?.trim() ?? "Weather data unavailable.";
+          final String rawText = response.text?.trim() ?? "";
+          if (rawText.isNotEmpty) {
+            _weatherInsights = rawText
+                .split('\n')
+                .map((e) => e.trim().replaceAll(RegExp(r'^[-*]\s*'), ''))
+                .where((e) => e.isNotEmpty)
+                .toList();
+          } else {
+            _weatherInsights = ["Weather data unavailable."];
+          }
           _isLoading = false;
         });
       }
@@ -77,8 +89,11 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
       if (mounted) {
         setState(() {
           // Use a realistic fallback if permissions or API fail so it doesn't just show an error.
-          _weatherInsight =
-              "Partly cloudy with an expected high of 28°C. Good conditions for harvesting.";
+          _weatherInsights = [
+            "Partly cloudy, expected high of 28°C.",
+            "Good conditions for harvesting.",
+            "No rain expected for next 3 days."
+          ];
           _isLoading = false;
         });
       }
@@ -101,9 +116,9 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFEFF6FF), // soft blue background
+          color: AppColors.primary.withValues(alpha: 0.08), // Light theme green
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFBFDBFE)),
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +138,7 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
               ),
               child: const Icon(
                 Icons.cloud_outlined,
-                color: Color(0xFF3B82F6),
+                color: AppColors.primary,
                 size: 24,
               ),
             ),
@@ -137,22 +152,42 @@ class _LocalWeatherWidgetState extends State<LocalWeatherWidget> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1E3A8A),
+                      color: AppColors.textDark,
                     ),
                   ),
                   const SizedBox(height: 4),
                   if (_isLoading)
                     const Text(
                       'Analyzing local conditions with AI...',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                      style: TextStyle(fontSize: 12, color: AppColors.textGrey),
                     )
                   else
-                    Text(
-                      _weatherInsight,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: Color(0xFF334155),
+                    ..._weatherInsights.map(
+                      (insight) => Padding(
+                        padding: const EdgeInsets.only(top: 4.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 6.0, right: 6.0),
+                              child: Icon(
+                                Icons.circle,
+                                size: 5,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                insight,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  height: 1.4,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],

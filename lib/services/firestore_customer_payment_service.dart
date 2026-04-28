@@ -232,6 +232,21 @@ class FirestoreCustomerPaymentService implements CustomerPaymentService {
         'pendingClearance': FieldValue.increment(sellerTotal),
         FirestoreFields.updatedAt: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      final DocumentReference notificationRef = _firestore
+          .collection('userNotifications')
+          .doc(sellerUid)
+          .collection('items')
+          .doc();
+
+      batch.set(notificationRef, {
+        'title': 'New Order Received',
+        'message': 'You have received a new order (${sellerQuantity}kg) from $resolvedCustomerName.',
+        'type': 'order_placed',
+        'relatedId': '#${orderId.toUpperCase()}',
+        'isRead': false,
+        FirestoreFields.createdAt: FieldValue.serverTimestamp(),
+      });
     }
 
     await batch.commit();

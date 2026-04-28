@@ -50,6 +50,13 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
     });
   }
 
+  void _openWallet() {
+    setState(() {
+      _currentIndex = 2;
+      _tabHistory.add(2);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final AuthController auth = context.watch<AuthController>();
@@ -63,6 +70,7 @@ class _FarmerHomeScreenState extends State<FarmerHomeScreen> {
         onOpenOrders: _openOrders,
         onOpenMessages: _openMessages,
         onOpenShop: _openShop,
+        onOpenWallet: _openWallet,
       ),
       FarmerOrdersTabScreen(userName: farmerName, view: _ordersView),
       FarmerWalletTabScreen(userName: farmerName),

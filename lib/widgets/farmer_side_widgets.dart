@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../screens/login_home_screen.dart';
 import '../state/auth_controller.dart';
+import '../state/notification_controller.dart';
 import '../theme/app_theme.dart';
 
 class FarmerAppHeader extends StatelessWidget {
@@ -49,6 +50,42 @@ class FarmerAppHeader extends StatelessWidget {
             ],
           ),
         ),
+        Consumer<NotificationController>(
+          builder: (context, controller, child) {
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.pushNamed(context, '/notifications');
+                  },
+                  icon: const Icon(Icons.notifications_none, color: AppColors.textDark, size: 22),
+                  splashRadius: 18,
+                ),
+                if (controller.unreadCount > 0)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        controller.unreadCount > 9 ? '9+' : '${controller.unreadCount}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
         IconButton(
           onPressed: () {
             context.read<AuthController>().logout();
@@ -61,6 +98,7 @@ class FarmerAppHeader extends StatelessWidget {
           icon: const Icon(Icons.logout, color: AppColors.textDark, size: 20),
           splashRadius: 18,
         ),
+        const SizedBox(width: 4),
         GestureDetector(
           onTap: onAvatarTap,
           child: Container(
@@ -189,49 +227,35 @@ class _MiniFarmMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        SizedBox(
-          width: 16,
-          height: 14,
-          child: Stack(
-            children: <Widget>[
-              Positioned(
-                left: 0,
-                child: Transform.rotate(
-                  angle: -0.7,
-                  child: const Icon(
-                    Icons.spa_rounded,
-                    size: 12,
-                    color: AppColors.primaryLight,
-                  ),
-                ),
+    return SizedBox(
+      width: 16,
+      height: 14,
+      child: Stack(
+        children: <Widget>[
+          Positioned(
+            left: 0,
+            child: Transform.rotate(
+              angle: -0.7,
+              child: const Icon(
+                Icons.spa_rounded,
+                size: 12,
+                color: AppColors.primaryLight,
               ),
-              Positioned(
-                right: 0,
-                child: Transform.rotate(
-                  angle: 0.7,
-                  child: const Icon(
-                    Icons.spa_rounded,
-                    size: 12,
-                    color: AppColors.primaryLight,
-                  ),
-                ),
+            ),
+          ),
+          Positioned(
+            right: 0,
+            child: Transform.rotate(
+              angle: 0.7,
+              child: const Icon(
+                Icons.spa_rounded,
+                size: 12,
+                color: AppColors.primaryLight,
               ),
-            ],
+            ),
           ),
-        ),
-        const SizedBox(width: 2),
-        const Text(
-          'Farm',
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
